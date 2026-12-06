@@ -1,9 +1,9 @@
 {
   "name": "Episode Info",
   "identifier": "com.Zain-Imam.episodeinfo",
-  "version": "1.3.5",
+  "version": "1.3.6",
   "ghRepo": "Zain-Imam/iina-episode-info",
-  "ghVersion": 10,
+  "ghVersion": 11,
   "author": {
     "name": "Zain Imam",
     "url": "https://github.com/Zain-Imam"
