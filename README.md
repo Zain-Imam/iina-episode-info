@@ -2,7 +2,7 @@
 
 # Episode Info — IINA Plugin
 
-**Episode and movie info from TMDB, shown as an overlay the moment you pause.<br>Subtitle search across three independent sources, and one-click skipping of intros and credits.**
+**Episode and movie info from TMDB, shown as an overlay the moment you pause.<br>Subtitle search across three independent sources, one-click skipping of intros and credits,<br>and optional Simkl and AniList watch tracking.**
 
 *Listed in [IINA's official community plugins directory](https://github.com/iina/iina#community-plugins).*
 
@@ -23,10 +23,12 @@
 [![OpenSubtitles](https://img.shields.io/badge/OpenSubtitles-1B9C85?style=flat-square)](https://www.opensubtitles.com)
 [![SubDL](https://img.shields.io/badge/SubDL-F0883E?style=flat-square)](https://subdl.com)
 [![Wyzie Subs](https://img.shields.io/badge/Wyzie%20Subs-A371F7?style=flat-square)](https://sub.wyzie.io)
+[![Simkl](https://img.shields.io/badge/Simkl-0B0F10?style=flat-square)](https://simkl.com)
+[![AniList](https://img.shields.io/badge/AniList-02A9FF?style=flat-square&logo=anilist&logoColor=white)](https://anilist.co)
 [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript)
 [![macOS](https://img.shields.io/badge/macOS%2012%2B-000000?style=flat-square&logo=apple&logoColor=white)](https://www.apple.com/macos/)
 
-**Only a free TMDB key required** · **No analytics, no tracking** · **Auto-updates through IINA**
+**Only a free TMDB key required** · **No analytics, nothing collected** · **Auto-updates through IINA**
 
 </div>
 

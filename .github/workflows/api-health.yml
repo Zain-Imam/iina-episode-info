@@ -9,6 +9,7 @@ on:
   push:
     paths:
       - "main.js"
+      - "tracking.js"
       - "Info.json"
       - "scripts/check-apis.mjs"
       - ".github/workflows/api-health.yml"

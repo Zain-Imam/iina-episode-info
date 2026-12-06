@@ -108,7 +108,7 @@ const need = (cond, msg) => { if (!cond) throw new Error(msg); };
 async function checkAllowlist() {
   const info = JSON.parse(readFileSync(join(ROOT, "Info.json"), "utf8"));
   const allowed = new Set(info.allowedDomains || []);
-  const sources = ["main.js", "sidebar.html", "overlay.html"];
+  const sources = ["main.js", "tracking.js", "sidebar.html", "overlay.html"];
   const hosts = new Set();
 
   for (const file of sources) {
@@ -119,7 +119,7 @@ async function checkAllowlist() {
       hosts.add(new URL(m[1]).hostname);
     }
     // String-concatenated URLs, e.g. "https://api.themoviedb.org/3/tv/" + id
-    for (const m of src.matchAll(/["'`]https:\/\/(api\.[^"'`\/]+|image\.[^"'`\/]+|dl\.[^"'`\/]+|sub\.[^"'`\/]+)/g)) {
+    for (const m of src.matchAll(/["'`]https:\/\/((?:api|image|dl|sub|graphql)\.[^"'`\/]+)/g)) {
       hosts.add(m[1]);
     }
   }
@@ -388,6 +388,60 @@ async function checkAnimeChain() {
   return { detail: `ARM maps ${ANIME.name} to MAL ${mal}, AniSkip answering` };
 }
 
+// Watch tracking, checked without an account so nothing is created
+const SIMKL_ID = "7a6485821174aef9b09dbf7d38308c0e78e3a155bdc97b1cccc1a3f63c5b21c7";
+async function checkSimkl() {
+  const ua = { "User-Agent": `EpisodeInfo/${INFO.version}` };
+  const app = `client_id=${SIMKL_ID}&app-name=episodeinfo&app-version=${INFO.version}`;
+  const soft = [];
+  // A made-up device code is refused as expired; a dropped app id would be invalid_client
+  const tok = await get("https://api.simkl.com/oauth2/token", {
+    method: "POST",
+    headers: { ...ua, "Content-Type": "application/x-www-form-urlencoded" },
+    body: `grant_type=${encodeURIComponent("urn:ietf:params:oauth:grant-type:device_code")}&client_id=${SIMKL_ID}&device_code=health-check`,
+  });
+  if ([403, 429].includes(tok.status)) soft.push(`sign-in HTTP ${tok.status}`);
+  else need(tok.status === 400 && tok.json && tok.json.error === "expired_token", `sign-in: HTTP ${tok.status} ${tok.text.slice(0, 120)}`);
+  // Without a sign-in these answer 401; a dropped app id gets 412
+  const routes = [["/sync/activities", null], ["/scrobble/start", { progress: 1, movie: { ids: { tmdb: "27205" } } }]];
+  for (const [path, body] of routes) {
+    const r = await get(`https://api.simkl.com${path}?${app}`, {
+      method: body ? "POST" : "GET",
+      headers: { ...ua, "simkl-api-key": SIMKL_ID, ...(body ? { "Content-Type": "application/json" } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if ([403, 429].includes(r.status)) soft.push(`${path} HTTP ${r.status}`);
+    else need(r.status === 401, `${path}: HTTP ${r.status} ${r.text.slice(0, 120)}`);
+  }
+  if (soft.length) return { warn: `${soft.join(", ")}: blocked from this runner` };
+  return { detail: "app id accepted, sign-in and sync routes answering" };
+}
+
+async function checkAnilist() {
+  const ask = (query, variables) => get("https://graphql.anilist.co", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query, variables }),
+  });
+  const m = await ask("query($id:Int){Media(id:$id,type:ANIME){id episodes title{userPreferred} mediaListEntry{id status progress}}}", { id: 154587 });
+  if ([403, 429].includes(m.status)) return { warn: `HTTP ${m.status}: blocked from this runner` };
+  const media = m.json && m.json.data && m.json.data.Media;
+  need(m.status === 200 && media && typeof media.episodes === "number" && "mediaListEntry" in media, `Media query: HTTP ${m.status} ${m.text.slice(0, 120)}`);
+  const parts = await ask("query($ids:[Int]){Page(perPage:50){media(id_in:$ids,type:ANIME){id episodes startDate{year month day}}}}", { ids: [154587] });
+  need(parts.status === 200 && parts.json && parts.json.data && Array.isArray(parts.json.data.Page.media), `season parts query: HTTP ${parts.status}`);
+  // Without a sign-in these say Unauthorized; a renamed field would say so instead
+  const signedIn = [
+    ["query{Viewer{id name}}", {}],
+    ["mutation($id:Int,$p:Int,$s:MediaListStatus){SaveMediaListEntry(mediaId:$id,progress:$p,status:$s){id progress status}}", { id: 1, p: 1, s: "CURRENT" }],
+    ["mutation($id:Int){DeleteMediaListEntry(id:$id){deleted}}", { id: 1 }],
+  ];
+  for (const [q, vars] of signedIn) {
+    const r = await ask(q, vars);
+    // Delete checks the entry id before the sign-in, so a made-up one fails validation
+    const msg = ((r.json && r.json.errors) || []).map((e) => e.message).join("; ");
+    need(/^(unauthori[sz]ed\.?|validation)$/i.test(msg), `${q.slice(0, 40)}: HTTP ${r.status} ${msg.slice(0, 120)}`);
+  }
+  return { detail: `Frieren has ${media.episodes} episodes; list reads and writes still need a sign-in` };
+}
+
 // Run everything, then the summary
 const fromDotEnv = loadDotEnv();
 
@@ -416,6 +470,8 @@ await check("Wyzie — search endpoint", checkWyzie);
 await check("Wyzie — host still answers directly", checkWyzieHost);
 await check("Skip-intro sources (IntroDB/TheIntroDB/SkipDB)", checkSkipSources);
 await check("Anime chain (ARM \u2192 AniSkip)", checkAnimeChain);
+await check("Simkl (watch tracking)", checkSimkl);
+await check("AniList (watch tracking and anime parts)", checkAnilist);
 await check("All allow-listed hosts reachable", checkAllowlistedHostsLive);
 
 const failed = results.filter((r) => r.status === "fail");
