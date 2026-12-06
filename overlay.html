@@ -105,7 +105,7 @@
   #wrap[data-theme="poster"] .mt { margin-bottom:11px; }
   #wrap[data-theme="poster"] .ov { -webkit-line-clamp:4; font-size:15px; line-height:1.55; }
 
-  /* Glass theme: floating card filled with the episode's own poster, blurred */
+  /* Glass theme: floating card over the blurred poster */
   #wrap[data-theme="glass"] #card {
     width:auto; max-width:76%; margin:0 auto;
     border-radius:22px; padding:24px 28px; gap:28px;
@@ -114,7 +114,7 @@
     border:1px solid rgba(255,255,255,0.2);
     box-shadow:inset 0 1px 0 rgba(255,255,255,0.32), 0 24px 70px rgba(0,0,0,0.42);
   }
-  /* IINA's overlay can't blur the video behind it, so the frost comes from the poster; Clear has none */
+  /* IINA's overlay can't blur the video, so the frost is a blurred poster */
   #art { display:none; }
   #wrap[data-theme="glass"] #art {
     display:block; position:absolute; inset:0; border-radius:inherit; overflow:hidden; z-index:-2;
@@ -149,7 +149,7 @@
   #wrap[data-theme="glass"] .et { font-size:30px; white-space:normal; margin-bottom:8px; }
   #wrap[data-theme="glass"] .mt { color:rgba(255,255,255,0.74); margin-bottom:10px; }
   #wrap[data-theme="glass"] .ov { color:rgba(255,255,255,0.84); -webkit-line-clamp:3; font-size:15px; line-height:1.55; }
-  /* Over a light poster the grey labels faded, so near-white text with a firmer shadow */
+  /* Brighter labels and a firmer shadow for light posters */
   #wrap[data-theme="glass"]:not([data-glass="clear"]) #text { text-shadow:0 1px 3px rgba(0,0,0,0.75), 0 0 10px rgba(0,0,0,0.3); }
   #wrap[data-theme="glass"]:not([data-glass="clear"]) .sn,
   #wrap[data-theme="glass"]:not([data-glass="clear"]) .mt,
@@ -162,7 +162,7 @@
   #extra { display:none; margin-top:16px; }
   #wrap[data-extra] #extra { display:block; }
   #wrap[data-theme="compact"] #extra { display:none; }
-  /* One row of as many as fit; the rest wrap out of sight rather than squeeze */
+  /* One row, the rest wrap out of sight instead of squeezing */
   .cast {
     display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));
     grid-auto-rows:36px; row-gap:40px; column-gap:14px;
@@ -187,16 +187,107 @@
   }
   .next .lbl { font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,0.56); }
 
+  /* Cinematic: no card, a shaded frame with the text bottom-left */
+  .cine { display:none; }
+  #wrap[data-theme="cinematic"] {
+    /* !important beats the inline top/transform from the Position slider */
+    top:0 !important; bottom:0 !important; transform:none !important;
+    opacity:0; transition:opacity .25s ease;
+  }
+  #wrap[data-theme="cinematic"].in { opacity:1; }
+  #wrap[data-theme="cinematic"] .cine { display:block; }
+  #cine-shade { position:absolute; inset:0; opacity:var(--bg-opacity); }
+  #cine-shade::before, #cine-shade::after { content:""; position:absolute; inset:0; }
+  #cine-shade::before {
+    background:linear-gradient(to right, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.7) 28%, rgba(0,0,0,0.25) 58%, rgba(0,0,0,0) 78%);
+  }
+  #cine-shade::after {
+    background:linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.45) 26%, rgba(0,0,0,0) 55%),
+               rgba(0,0,0,0.18);
+  }
+  #wrap[data-theme="cinematic"] #card {
+    position:absolute; left:6vw; bottom:9vh;
+    width:auto; max-width:min(52vw, 760px);
+    background:none; padding:0; gap:30px;
+    flex-direction:row-reverse; align-items:flex-end;
+    transform:translateY(14px); transition:transform .25s ease;
+  }
+  #wrap[data-theme="cinematic"].in #card { transform:none; }
+  #wrap[data-theme="cinematic"] #text { text-shadow:0 1px 4px rgba(0,0,0,0.55); }
+  #wrap[data-theme="cinematic"] .sn,
+  #wrap[data-theme="cinematic"] .et,
+  #wrap[data-theme="cinematic"] .mt { display:none; }
+  #cine-kicker {
+    font-size:clamp(11px, 1.1vw, 15px); font-weight:600; letter-spacing:.06em;
+    color:rgba(255,255,255,0.6); margin-bottom:.5em;
+  }
+  #wrap[data-theme="cinematic"] #cine-title {
+    font-size:clamp(30px, 4.6vw, 72px); font-weight:800; line-height:1.02;
+    letter-spacing:-.01em; color:#fff; margin-bottom:.28em;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  }
+  #cine-ep {
+    font-size:clamp(15px, 1.65vw, 24px); font-weight:600; color:#fff; margin-bottom:.45em;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  #cine-ep b { font-weight:700; margin-right:.5em; }
+  #wrap[data-theme="cinematic"] #cine-meta {
+    display:flex; align-items:center; flex-wrap:wrap;
+    font-size:clamp(12px, 1.15vw, 16px); color:rgba(255,255,255,0.7); margin-bottom:.9em;
+  }
+  #cine-meta span+span::before { content:'·'; color:rgba(255,255,255,0.35); margin:0 .55em; }
+  #cine-meta .rat { color:#f5c518; }
+  #wrap[data-theme="cinematic"] .ov {
+    font-size:clamp(13px, 1.25vw, 18px); line-height:1.5; color:rgba(255,255,255,0.85);
+    -webkit-line-clamp:3; max-width:46em;
+  }
+  #wrap[data-theme="cinematic"][data-cine-nosyn] .ov { display:none; }
+  /* Artwork is off unless switched on */
+  #wrap[data-theme="cinematic"] #poster { display:none; }
+  #wrap[data-theme="cinematic"][data-cine-poster] #poster { display:block; width:11vw; max-width:170px; min-width:96px; }
+  #wrap[data-theme="cinematic"] #poster img { border-radius:6px; opacity:1; box-shadow:0 12px 40px rgba(0,0,0,0.7); }
+
+  /* Progress and buttons, hidden when Controls is off */
+  #wrap[data-theme="cinematic"][data-cine-nocontrols] #cine-progress,
+  #wrap[data-theme="cinematic"][data-cine-nocontrols] #cine-actions { display:none; }
+  #wrap[data-theme="cinematic"] #cine-progress {
+    display:flex; align-items:center; gap:14px; margin-top:20px; max-width:560px;
+    font-size:clamp(11px, 1vw, 14px); color:rgba(255,255,255,0.75);
+    font-variant-numeric:tabular-nums;
+  }
+  #wrap[data-theme="cinematic"] #cine-progress[hidden] { display:none; }
+  #cine-bar { flex:1; height:4px; border-radius:2px; background:rgba(255,255,255,0.25); overflow:hidden; }
+  #cine-fill { height:100%; width:0; background:#e50914; border-radius:2px; }
+  #wrap[data-theme="cinematic"] #cine-actions { display:flex; gap:12px; margin-top:18px; text-shadow:none; }
+  .cine-btn {
+    pointer-events:auto;
+    display:inline-flex; align-items:center; gap:10px;
+    font-family:inherit; font-size:clamp(14px, 1.2vw, 18px); font-weight:700;
+    padding:.6em 1.5em .6em 1.2em; border-radius:6px; border:0; cursor:pointer;
+    transition:background .15s, transform .15s;
+  }
+  .cine-btn > * { pointer-events:none; }
+  .cine-btn:hover { transform:translateY(-1px); }
+  #cine-resume { background:#fff; color:#000; }
+  #cine-resume:hover { background:rgba(255,255,255,0.82); }
+  #cine-next-btn { background:rgba(109,109,110,0.7); color:#fff; }
+  #cine-next-btn:hover { background:rgba(109,109,110,0.45); }
+  #cine-next-btn[hidden] { display:none; }
+  /* Up next only after the button, so it never spoils anything */
+  #wrap[data-theme="cinematic"] .next { display:none !important; }
+  #wrap[data-theme="cinematic"][data-show-next] .next { display:inline-flex !important; }
+  #wrap[data-theme="cinematic"] .cast { max-width:620px; }
+
   /* Card width from the sidebar; unset keeps the theme's own */
-  #wrap[data-width] #card { width:var(--card-width); max-width:none; margin-left:auto; margin-right:auto; }
+  #wrap[data-width]:not([data-theme="cinematic"]) #card { width:var(--card-width); max-width:none; margin-left:auto; margin-right:auto; }
   #wrap[data-width][data-theme="classic"] #card,
   #wrap[data-width][data-theme="compact"] #card { border-radius:14px; }
   #wrap[data-width][data-full] #card { border-radius:0; }
   #wrap[data-width][data-full][data-theme="glass"] #card { border-left:0; border-right:0; }
 
   /* Poster side from the sidebar; unset keeps the theme's own */
-  #wrap[data-poster="left"]:not([data-theme="compact"]) #card { flex-direction:row-reverse; }
-  #wrap[data-poster="right"]:not([data-theme="compact"]) #card { flex-direction:row; }
+  #wrap[data-poster="left"]:not([data-theme="compact"]):not([data-theme="cinematic"]) #card { flex-direction:row-reverse; }
+  #wrap[data-poster="right"]:not([data-theme="compact"]):not([data-theme="cinematic"]) #card { flex-direction:row; }
 
   /* Skip pill, separate from the card */
   #skip-wrap {
@@ -228,14 +319,90 @@
   /* Hit tests go to the button, not the span inside */
   #skip-btn > * { pointer-events:none; }
   @keyframes skipIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+  /* Which episode is this? Centered, in the skip pill's glass */
+  #ask { display:none; }
+  #ask-dim { position:fixed; inset:0; background:rgba(0,0,0,.38); display:none; }
+  #ask[data-mode="pick"] #ask-dim, #ask[data-mode="one"] #ask-dim { display:block; }
+  #ask-chip {
+    pointer-events:auto; position:fixed; left:50%; top:50%; transform:translate(-50%,-50%);
+    display:none; align-items:center; gap:10px; white-space:nowrap;
+    background:rgba(18,18,20,0.86); border:1px solid rgba(255,255,255,0.22); border-radius:999px;
+    padding:11px 22px 11px 12px; color:#fff; font-size:15px; font-weight:600; font-family:inherit;
+    cursor:pointer; box-shadow:0 10px 32px rgba(0,0,0,.45);
+    transition:background .15s, border-color .15s;
+  }
+  #ask[data-mode="chip"] #ask-chip { display:flex; }
+  #ask-chip:hover { background:rgba(32,32,36,0.94); border-color:rgba(255,255,255,0.4); }
+  #ask-chip .q { width:24px; height:24px; border-radius:50%; background:#e50914; display:grid; place-items:center; font-size:14px; font-weight:800; }
+  #ask-chip .n { font-weight:500; color:rgba(255,255,255,.5); font-size:13px; }
+  #ask-chip .n:not(:empty)::before { content:"\00B7"; margin-right:8px; color:rgba(255,255,255,.3); }
+  #ask-chip > * { pointer-events:none; }
+  #ask-panel {
+    pointer-events:auto; position:fixed; left:50%; top:50%; transform:translate(-50%,-50%);
+    display:none; width:min(640px, 86vw); max-height:92vh; overflow:hidden;
+    background:rgba(14,14,16,0.92); border:1px solid rgba(255,255,255,0.14); border-radius:18px;
+    padding:26px 30px 24px; text-align:center; color:#fff;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 24px 70px rgba(0,0,0,.55);
+  }
+  #ask[data-mode="pick"] #ask-panel, #ask[data-mode="one"] #ask-panel { display:block; }
+  #ask[data-mode="one"] #ask-panel { width:min(430px, 86vw); }
+  #ask-panel .eb { font-size:11px; font-weight:600; letter-spacing:.18em; text-transform:uppercase; color:rgba(255,255,255,.45); }
+  #ask-panel h2 { font-size:28px; font-weight:700; margin:8px 0 6px; line-height:1.15; }
+  #ask[data-mode="one"] #ask-panel h2 { font-size:24px; }
+  #ask-panel .file { font-size:12.5px; color:rgba(255,255,255,.42); font-family:"SF Mono",Menlo,monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #ask-panel .ep1 { font-size:15px; color:rgba(255,255,255,.8); }
+  #ask-panel .why { font-size:12.5px; color:rgba(255,255,255,.45); margin:10px 0 18px; }
+  #ask-panel .one-poster { width:112px; height:168px; object-fit:cover; border-radius:8px; box-shadow:0 10px 30px rgba(0,0,0,.6); margin:12px auto 16px; display:block; background:rgba(255,255,255,.06); }
+  .ask-cands { display:flex; justify-content:center; gap:14px; margin:22px 0; }
+  .ask-cand {
+    pointer-events:auto; width:150px; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px;
+    padding:12px 10px; border-radius:12px; border:1px solid transparent; background:none; color:#fff;
+    font-family:inherit; cursor:pointer; transition:background .15s, border-color .15s;
+  }
+  .ask-cand:hover { background:rgba(255,255,255,.06); border-color:rgba(229,9,20,.65); }
+  .ask-cand > * { pointer-events:none; }
+  .ask-cand img, .ask-cand .ph { width:112px; height:168px; object-fit:cover; border-radius:8px; box-shadow:0 10px 30px rgba(0,0,0,.6); margin-bottom:9px; background:rgba(255,255,255,.06); }
+  .ask-cand b { font-size:15px; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ask-cand span { font-size:12.5px; color:rgba(255,255,255,.5); }
+  .ask-cand i { font-style:normal; font-size:13px; color:rgba(255,255,255,.82); max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ask-acts { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
+  .ask-btn {
+    pointer-events:auto; font-family:inherit; font-size:14px; font-weight:600; padding:10px 18px; border-radius:10px;
+    border:1px solid rgba(255,255,255,0.22); background:rgba(255,255,255,.08); color:#fff; cursor:pointer;
+    transition:background .15s, border-color .15s;
+  }
+  .ask-btn:hover { background:rgba(255,255,255,.15); border-color:rgba(255,255,255,0.4); }
+  .ask-btn.pri { background:#e50914; border-color:#e50914; }
+  .ask-btn.pri:hover { background:#f6121d; }
+  .ask-btn.ghost { background:none; border-color:transparent; color:rgba(255,255,255,.55); }
+  .ask-btn.ghost:hover { color:#fff; }
+  /* A small window: smaller posters so it all fits */
+  @media (max-height: 620px) {
+    #ask-panel { padding:18px 24px 16px; }
+    #ask-panel h2 { font-size:22px; margin:4px 0; }
+    .ask-cands { margin:12px 0; }
+    .ask-cand { padding:8px; }
+    .ask-cand img, .ask-cand .ph { width:84px; height:126px; margin-bottom:6px; }
+    #ask-panel .one-poster { width:84px; height:126px; margin:8px auto 10px; }
+    #ask-panel .why { margin:6px 0 12px; }
+  }
+  @media (max-height: 420px) {
+    .ask-cand img, .ask-cand .ph, #ask-panel .one-poster { display:none; }
+  }
 </style>
 </head>
 <body>
 
 <div id="wrap">
+  <div class="cine" id="cine-shade"></div>
   <div id="card">
     <div id="art"></div>
     <div id="text">
+      <div class="cine" id="cine-kicker">You're watching</div>
+      <div class="cine" id="cine-title"></div>
+      <div class="cine" id="cine-ep"></div>
+      <div class="cine" id="cine-meta"></div>
       <div class="sn" id="show-name"></div>
       <div class="et" id="ep-title"></div>
       <div class="mt" id="meta-row"></div>
@@ -243,6 +410,15 @@
       <div id="extra">
         <div class="cast" id="cast"></div>
         <div class="next" id="next"></div>
+      </div>
+      <div class="cine" id="cine-progress">
+        <span id="cine-pos"></span>
+        <div id="cine-bar"><div id="cine-fill"></div></div>
+        <span id="cine-left"></span>
+      </div>
+      <div class="cine" id="cine-actions">
+        <button class="cine-btn" id="cine-resume" data-clickable><span>&#9654;</span><span>Resume</span></button>
+        <button class="cine-btn" id="cine-next-btn" data-clickable hidden><span>Up next</span></button>
       </div>
     </div>
 
@@ -257,6 +433,13 @@
   </button>
 </div>
 
+<div id="ask">
+  <div id="ask-dim"></div>
+  <!-- IINA only sends mouse events to elements with data-clickable -->
+  <button id="ask-chip" data-clickable data-act="open"><span class="q">?</span><span id="ask-chip-t"></span><span class="n" id="ask-chip-n"></span></button>
+  <div id="ask-panel"></div>
+</div>
+
 <script>
 function esc(s) {
   return String(s || "")
@@ -264,7 +447,7 @@ function esc(s) {
     .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 }
 
-// 0 top, 50 center, 100 bottom; snaps near the edges
+// 0 top, 50 center, 100 bottom, snaps near the edges
 function applyVerticalPos(v) {
   var wrap = document.getElementById("wrap");
   if (v <= 5) {
@@ -296,7 +479,7 @@ iina.onMessage("showData", function(d) {
   applyWidth(d.width);
   applyPosterSide(d.poster);
   applyGlassStyle(d.glass);
-  // Glass's frost; a link with a quote in it is dropped rather than breaking the CSS
+  // Glass background, skipped if a quote in the URL would break the CSS
   var art = String(d.posterUrl || "");
   document.getElementById("card").style.setProperty("--art", art && art.indexOf('"') < 0 ? 'url("' + art + '")' : "none");
 
@@ -333,8 +516,103 @@ iina.onMessage("showData", function(d) {
   if ((d.cast && d.cast.length) || nx) document.getElementById("wrap").setAttribute("data-extra", "");
   else document.getElementById("wrap").removeAttribute("data-extra");
 
-  document.getElementById("wrap").style.display = "block";
+  renderCinematic(d);
+  showWrap();
 });
+
+// Filled for every theme so switching to Cinematic needs no resend
+function renderCinematic(d) {
+  var movie = !!d.isMovie;
+  document.getElementById("cine-title").textContent = (movie ? d.epTitle : d.showTitle) || d.epTitle || "";
+  var ep = document.getElementById("cine-ep");
+  if (movie || !d.epTitle) {
+    ep.innerHTML = "";
+    ep.style.display = "none";
+  } else {
+    // S01E03 -> S1:E3
+    var se = d.season != null && d.episode != null ? "S" + Number(d.season) + ":E" + Number(d.episode) : d.code;
+    ep.innerHTML = (se ? "<b>" + esc(se) + "</b>" : "") + "“" + esc(d.epTitle) + "”";
+    ep.style.display = "";
+  }
+
+  var parts = [];
+  var year = String(d.airDate || "").slice(0, 4);
+  if (/^\d{4}$/.test(year)) parts.push("<span>" + year + "</span>");
+  if (d.rating) parts.push('<span class="rat">&#9733; ' + esc(d.rating) + "</span>");
+  var mins = d.runtime > 0 ? d.runtime : (d.durationSec > 0 ? Math.round(d.durationSec / 60) : 0);
+  if (mins) parts.push("<span>" + fmtRuntime(mins) + "</span>");
+  document.getElementById("cine-meta").innerHTML = parts.join("");
+
+  applyCineOptions(d.cine);
+  applyProgress(d.positionSec, d.durationSec);
+
+  // Up next stays behind the button
+  var hasNext = !!d.next;
+  document.getElementById("cine-next-btn").hidden = !hasNext;
+  if (!hasNext) document.getElementById("wrap").removeAttribute("data-show-next");
+}
+
+function fmtRuntime(m) {
+  m = Math.round(m);
+  return m >= 60 ? Math.floor(m / 60) + "h " + (m % 60 ? (m % 60) + "m" : "") : m + "m";
+}
+
+function fmtClock(s) {
+  s = Math.max(0, Math.floor(s));
+  var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+  return (h ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (sec < 10 ? "0" : "") + sec;
+}
+
+function applyProgress(pos, dur) {
+  var box = document.getElementById("cine-progress");
+  if (!(dur > 0) || !(pos >= 0)) { box.hidden = true; return; }
+  box.hidden = false;
+  pos = Math.min(pos, dur);
+  document.getElementById("cine-fill").style.width = (pos / dur * 100).toFixed(2) + "%";
+  document.getElementById("cine-pos").textContent = fmtClock(pos) + " / " + fmtClock(dur);
+  var left = Math.round((dur - pos) / 60);
+  document.getElementById("cine-left").textContent = left >= 1 ? left + " min left" : "Almost done";
+}
+
+iina.onMessage("setProgress", function(d) {
+  if (d) applyProgress(d.positionSec, d.durationSec);
+});
+
+// Cinematic defaults: synopsis and controls on, artwork off
+function applyCineOptions(o) {
+  var wrap = document.getElementById("wrap");
+  o = o || {};
+  if (o.synopsis === false) wrap.setAttribute("data-cine-nosyn", ""); else wrap.removeAttribute("data-cine-nosyn");
+  if (o.poster === true) wrap.setAttribute("data-cine-poster", ""); else wrap.removeAttribute("data-cine-poster");
+  if (o.controls === false) wrap.setAttribute("data-cine-nocontrols", ""); else wrap.removeAttribute("data-cine-nocontrols");
+}
+iina.onMessage("setCineOptions", function(d) { applyCineOptions(d); });
+
+// Only Cinematic fades
+var fadeToken = 0;
+function showWrap() {
+  var wrap = document.getElementById("wrap");
+  fadeToken++;
+  var wasShown = wrap.style.display === "block";
+  wrap.style.display = "block";
+  // A redraw of a card that's up must not replay the fade
+  if (!wasShown || !wrap.classList.contains("in")) {
+    void wrap.offsetWidth;
+    wrap.classList.add("in");
+  }
+}
+
+function hideWrap() {
+  var wrap = document.getElementById("wrap");
+  var t = ++fadeToken;
+  wrap.classList.remove("in");
+  wrap.removeAttribute("data-show-next");
+  if (wrap.getAttribute("data-theme") !== "cinematic" || wrap.style.display !== "block") {
+    wrap.style.display = "none";
+    return;
+  }
+  setTimeout(function() { if (t === fadeToken) wrap.style.display = "none"; }, 260);
+}
 
 iina.onMessage("setBgOpacity", function(d) {
   if (typeof d.value === "number") {
@@ -348,10 +626,13 @@ iina.onMessage("setVerticalPos", function(d) {
   }
 });
 
-// classic | compact | poster | glass
+// classic | compact | poster | glass | cinematic
 function applyTheme(name) {
-  var ok = { classic: 1, compact: 1, poster: 1, glass: 1 };
-  document.getElementById("wrap").setAttribute("data-theme", ok[name] ? name : "classic");
+  var ok = { classic: 1, compact: 1, poster: 1, glass: 1, cinematic: 1 };
+  var wrap = document.getElementById("wrap");
+  wrap.setAttribute("data-theme", ok[name] ? name : "classic");
+  // Switched to while up: show it rather than leave it faded out
+  if (wrap.style.display === "block") wrap.classList.add("in");
 }
 
 iina.onMessage("setTheme", function(d) {
@@ -388,7 +669,7 @@ iina.onMessage("setGlassStyle", function(d) { applyGlassStyle(d && d.value); });
 
 // Only the card, the skip pill stays
 iina.onMessage("hideCard", function() {
-  document.getElementById("wrap").style.display = "none";
+  hideWrap();
 });
 
 // Skip pill
@@ -405,6 +686,103 @@ iina.onMessage("showSkip", function(d) {
 iina.onMessage("hideSkip", function() {
   document.getElementById("skip-wrap").style.display = "none";
 });
+
+// Which episode is this? The chip, then the guesses
+function askEl(tag, cls, text) {
+  var el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text) el.textContent = text;
+  return el;
+}
+function askButton(cls, text, act, i) {
+  var b = askEl("button", "ask-btn" + (cls ? " " + cls : ""), text);
+  b.setAttribute("data-clickable", "");
+  b.setAttribute("data-act", act);
+  if (i != null) b.setAttribute("data-i", String(i));
+  return b;
+}
+function askPoster(url, cls) {
+  if (!url) return askEl("div", cls || "ph");
+  var img = askEl("img", cls || "");
+  img.src = url;
+  img.alt = "";
+  return img;
+}
+iina.onMessage("showAsk", function(d) {
+  d = d || {};
+  var box = document.getElementById("ask");
+  var guesses = d.guesses || [];
+  var mode = d.mode === "pick" || d.mode === "one" ? d.mode : "chip";
+  box.setAttribute("data-mode", mode);
+  document.getElementById("ask-chip-t").textContent = d.heading || "Which is this?";
+  document.getElementById("ask-chip-n").textContent = d.count || "";
+  var panel = document.getElementById("ask-panel");
+  panel.innerHTML = "";
+  if (mode === "one" && guesses[0]) {
+    var g = guesses[0];
+    panel.appendChild(askEl("div", "eb", "Is this"));
+    panel.appendChild(askPoster(g.poster, "one-poster"));
+    panel.appendChild(askEl("h2", "", g.title));
+    panel.appendChild(askEl("div", "ep1", [g.sub, g.ep].filter(Boolean).join(" · ")));
+    panel.appendChild(askEl("div", "why", d.why || ""));
+    var acts1 = askEl("div", "ask-acts");
+    acts1.appendChild(askButton("pri", "Yes, that's it", "pick", 0));
+    acts1.appendChild(askButton("", "No, search", "search"));
+    acts1.appendChild(askButton("ghost", "Not now", "later"));
+    panel.appendChild(acts1);
+  } else if (mode === "pick") {
+    panel.appendChild(askEl("div", "eb", "Not sure"));
+    panel.appendChild(askEl("h2", "", d.heading || "Which is this?"));
+    panel.appendChild(askEl("div", "file", d.file || ""));
+    var row = askEl("div", "ask-cands");
+    guesses.forEach(function(x, i) {
+      var c = askEl("button", "ask-cand");
+      c.setAttribute("data-clickable", "");
+      c.setAttribute("data-act", "pick");
+      c.setAttribute("data-i", String(i));
+      c.appendChild(askPoster(x.poster));
+      c.appendChild(askEl("b", "", x.title));
+      c.appendChild(askEl("span", "", x.sub));
+      if (x.ep) c.appendChild(askEl("i", "", x.ep));
+      row.appendChild(c);
+    });
+    panel.appendChild(row);
+    var acts = askEl("div", "ask-acts");
+    acts.appendChild(askButton("", "Search in the sidebar", "search"));
+    acts.appendChild(askButton("ghost", "Not now", "later"));
+    panel.appendChild(acts);
+  }
+  box.style.display = "block";
+});
+
+iina.onMessage("hideAsk", function() {
+  var box = document.getElementById("ask");
+  box.style.display = "none";
+  box.removeAttribute("data-mode");
+  document.getElementById("ask-panel").innerHTML = "";
+});
+
+// One listener for the chip and every button, wired like the skip pill
+(function () {
+  var box = document.getElementById("ask");
+  var sent = false;
+  var NAMES = { open: "askOpen", pick: "askPick", search: "askSearch", later: "askLater" };
+  function target(ev) { return ev.target && ev.target.closest ? ev.target.closest("[data-act]") : null; }
+  function fire(ev) {
+    var el = target(ev);
+    if (!el) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (sent) return;  // click and mouseup must not both send
+    sent = true;
+    setTimeout(function () { sent = false; }, 600);
+    var act = el.getAttribute("data-act");
+    try { iina.postMessage(NAMES[act], act === "pick" ? { i: Number(el.getAttribute("data-i")) || 0 } : {}); } catch (e) {}
+  }
+  box.addEventListener("click", fire);
+  box.addEventListener("mousedown", function (ev) { if (target(ev)) ev.stopPropagation(); });
+  box.addEventListener("mouseup", fire);
+})();
 
 // Not inline onclick, the content policy can block it
 (function () {
@@ -426,6 +804,33 @@ iina.onMessage("hideSkip", function() {
   // Some hit tests only get the low-level events
   btn.addEventListener("mousedown", function (ev) { ev.stopPropagation(); });
   btn.addEventListener("mouseup", fire);
+})();
+
+// Cinematic's Resume and Up next, wired the same way as the skip pill
+(function () {
+  function button(id, action) {
+    var btn = document.getElementById(id);
+    if (!btn) return;
+    var sent = false;
+    function fire(ev) {
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      if (sent) return;
+      sent = true;
+      setTimeout(function () { sent = false; }, 400);
+      action();
+    }
+    btn.addEventListener("click", fire);
+    btn.addEventListener("mousedown", function (ev) { ev.stopPropagation(); });
+    btn.addEventListener("mouseup", fire);
+  }
+  button("cine-resume", function () {
+    try { iina.postMessage("resume", {}); } catch (e) {}
+  });
+  button("cine-next-btn", function () {
+    var wrap = document.getElementById("wrap");
+    if (wrap.hasAttribute("data-show-next")) wrap.removeAttribute("data-show-next");
+    else wrap.setAttribute("data-show-next", "");
+  });
 })();
 </script>
 </body>

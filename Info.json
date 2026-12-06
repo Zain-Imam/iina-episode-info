@@ -9,7 +9,7 @@
     "url": "https://github.com/Zain-Imam"
   },
   "entry": "main.js",
-  "description": "Episode/movie info overlay on pause. Subtitle search, recent picks, and skip intro.",
+  "description": "Episode/movie info overlay on pause. Subtitle search, recent picks, skip intro, and Simkl/AniList tracking.",
   "permissions": [
     "show-osd",
     "video-overlay",
@@ -29,10 +29,20 @@
     "api.skipdb.tv",
     "arm.haglund.dev",
     "api.aniskip.com",
+    "graphql.anilist.co",
+    "api.simkl.com",
     "127.0.0.1",
     "localhost"
   ],
   "sidebarTab": {
     "name": "Episode Info"
+  },
+  "preferenceDefaults": {
+    "track.simkl": "",
+    "track.anilist": "",
+    "track.simklList": "",
+    "track.marks": "",
+    "track.auto": "true",
+    "track.percent": "95"
   }
 }

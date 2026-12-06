@@ -104,7 +104,7 @@ async function check(name, fn) {
 
 const need = (cond, msg) => { if (!cond) throw new Error(msg); };
 
-// 1. Every URL in the code is allow-listed in Info.json
+// Every URL in the code is allow-listed in Info.json
 async function checkAllowlist() {
   const info = JSON.parse(readFileSync(join(ROOT, "Info.json"), "utf8"));
   const allowed = new Set(info.allowedDomains || []);
@@ -129,7 +129,7 @@ async function checkAllowlist() {
   return { detail: `${hosts.size} hosts called, all allow-listed` };
 }
 
-// 2. TMDB, the only hard requirement
+// TMDB, the only hard requirement
 async function checkTmdbRoutes() {
   const key = process.env.TMDB_API_KEY;
   const routes = [
@@ -203,7 +203,7 @@ async function checkTmdbImages() {
   return { detail: `${base}w92 serving images` };
 }
 
-// 3. OpenSubtitles: search only, never /download (free quota)
+// OpenSubtitles: search only, never /download (free quota)
 async function checkOpenSubtitles() {
   const key = process.env.OPENSUBTITLES_API_KEY;
   const url = `https://api.opensubtitles.com/api/v1/subtitles?parent_imdb_id=${bareImdb(TV.imdb)}`
@@ -228,7 +228,7 @@ async function checkOpenSubtitles() {
   return { detail: `${r.json.data.length} subtitles returned, shape intact` };
 }
 
-// 4. SubDL
+// SubDL
 async function checkSubdl() {
   const key = process.env.SUBDL_API_KEY;
   const base = "https://api.subdl.com/api/v1/subtitles";
@@ -261,7 +261,7 @@ async function checkSubdlCdn() {
   return { detail: `dl.subdl.com reachable (HTTP ${r.status})` };
 }
 
-// 5. Wyzie
+// Wyzie
 async function checkWyzie() {
   const key = process.env.WYZIE_API_KEY;
   const params = new URLSearchParams({
@@ -294,7 +294,7 @@ async function checkWyzieHost() {
   return { detail: `sub.wyzie.io answers directly (HTTP ${res.status}, no redirect)` };
 }
 
-// 6. Every allow-listed host answers (catches a domain move)
+// Every allow-listed host answers (catches a domain move)
 async function checkAllowlistedHostsLive() {
   const info = JSON.parse(readFileSync(join(ROOT, "Info.json"), "utf8"));
   // Stremio's server on the user's Mac
@@ -312,7 +312,7 @@ async function checkAllowlistedHostsLive() {
   return { detail: `${hosts.length} allow-listed hosts reachable` };
 }
 
-// 7. Skip-intro sources; 401/403/429 means this runner is blocked, not that they're down
+// Skip-intro sources, a 401/403/429 means this runner is blocked
 async function checkSkipSources() {
   const qs = `imdb_id=${TV.imdb}&season=1&episode=1`;
 
@@ -354,7 +354,7 @@ async function checkSkipSources() {
   return { detail: `all ${ok.length} sources answering with the expected shape` };
 }
 
-// 8. Anime chain: ARM, then AniSkip; an outage only warns
+// Anime chain: ARM, then AniSkip. An outage only warns
 async function checkAnimeChain() {
   const ANIME = { imdb: "tt2560140", name: "Attack on Titan", mal: 16498 };
   const soft = [], hard = [];

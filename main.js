@@ -1,8 +1,8 @@
-// IINA Plugin: Episode Info v1.3.5
+// IINA Plugin: Episode Info v1.3.6
 
 const { core, event, utils, file, menu } = iina;
 const overlay = safeMessenger(iina.overlay, ["loadFile", "onMessage", "show", "hide", "setClickable"]);
-const sidebar = safeMessenger(iina.sidebar, ["loadFile", "onMessage"]);
+const sidebar = safeMessenger(iina.sidebar, ["loadFile", "onMessage", "show"]);
 
 // IINA puts messages inside a template literal, so ` and ${ would break them
 function messageSafe(v) {
@@ -58,7 +58,9 @@ function withTimeout(p, ms, label) {
 var HTTP_TIMEOUT_MS = 10000;
 
 // OpenSubtitles throttles requests without an "App vX.Y.Z" User-Agent
-var OS_USER_AGENT = "EpisodeInfo v1.3.5";
+var OS_USER_AGENT = "EpisodeInfo v1.3.6";
+// TheIntroDB and Simkl ask to know which app is calling
+var APP_USER_AGENT = "EpisodeInfo/1.3.6";
 
 // IMDb ids for the show and episode, from TMDB
 async function resolveImdbIds(d, tmdbKey) {
@@ -148,7 +150,7 @@ var overlayBgOpacity   = 0.72;
 var overlayEnabled     = true;
 var overlayVerticalPos = 50;     // 0 top, 100 bottom
 var pauseDelay         = 3;      // seconds
-var overlayTheme       = "classic"; // classic | compact | poster | glass
+var overlayTheme       = "classic"; // classic | compact | poster | glass | cinematic
 var overlayWidth       = null;   // % of the window, null = theme default
 var posterSide         = null;   // left | right, null = theme default
 var glassStyle         = null;   // clear | colorful, null = frosted
@@ -164,6 +166,13 @@ var timeWatcher        = null;
 var tmdbKey            = "";
 var segmentCache       = {};     // imdb:season:episode -> segments
 var currentVideoUrl    = "";
+var askFor             = null;   // the unsure file's guesses, asked about on pause
+var askVisible         = false;
+var askDismissed       = {};     // Not now, until IINA restarts
+var cineOptions        = { synopsis: true, poster: false, controls: true };
+var cineClickable      = false;  // Resume is up
+var cineWatcher        = null;
+var hideTimer          = null;   // lets Cinematic fade out first
 
 function log(msg) {
   iina.console.log("[EpInfo] " + msg);
@@ -184,34 +193,107 @@ function showOverlay(d) {
     verticalPos: overlayVerticalPos,
     theme:       overlayTheme
   };
-  // Only sent once changed, so a default card is the same as before
+  // Sent only when changed
   if (overlayWidth !== null) data.width = overlayWidth;
   if (posterSide) data.poster = posterSide;
   if (glassStyle) data.glass = glassStyle;
   var x = cardExtras.key === extrasKey(d) ? cardExtras : null;
   if (cardCast && x && x.cast && x.cast.length) data.cast = x.cast;
   if (cardNext && x && x.next) data.next = x.next;
+  // Only Cinematic needs these
+  var cine = overlayTheme === "cinematic";
+  if (cine) {
+    var times = playbackTimes();
+    data.isMovie = !!d.isMovie;
+    data.season = d.season != null ? d.season : null;
+    data.episode = d.episode != null ? d.episode : null;
+    data.positionSec = times.positionSec;
+    data.durationSec = times.durationSec;
+    data.cine = cineOptions;
+  }
+  if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
   overlay.postMessage("showData", data);
   overlay.show();
   cardVisible = true;
   overlayVisible = true;
+  if (cine) startCinematic(); else stopCinematic();
   sidebar.postMessage("overlayShowing", { visible: true });
   log("Showing: " + d.epTitle);
 }
 
 function hideOverlay() {
   if (pauseTimer) { clearTimeout(pauseTimer); pauseTimer = null; }
+  var fade = cardVisible && overlayTheme === "cinematic";
   cardVisible = false;
   overlayVisible = false;
   overlay.postMessage("hideCard", {});
-  syncOverlay();
+  stopCinematic();
+  if (fade) {
+    // The overlay's own fade is 250 ms
+    if (hideTimer) clearTimeout(hideTimer);
+    hideTimer = setTimeout(function() { hideTimer = null; syncOverlay(); }, 280);
+  } else {
+    syncOverlay();
+  }
   sidebar.postMessage("overlayShowing", { visible: false });
 }
 
-// The card and the skip pill share the overlay
+// The card, the skip pill and the question share the overlay
 function syncOverlay() {
-  if (cardVisible || skipVisible) overlay.show();
-  else overlay.hide();
+  if (cardVisible || skipVisible || askVisible) overlay.show();
+  else if (!hideTimer) overlay.hide();
+}
+
+// Cinematic: mpv's position and length, 0 when it can't say
+function playbackTimes() {
+  var pos = 0, dur = 0;
+  try { pos = iina.mpv.getNumber("time-pos") || 0; } catch(e) {}
+  try { dur = iina.mpv.getNumber("duration") || 0; } catch(e) {}
+  return { positionSec: isFinite(pos) ? pos : 0, durationSec: isFinite(dur) ? dur : 0 };
+}
+
+// Track the position only while Cinematic is up
+function startCinematic() {
+  var want = !!cineOptions.controls;
+  if (want && !cineClickable) {
+    cineClickable = true;
+    try { overlay.setClickable(true); } catch(e) { log("setClickable(true) failed: " + errStr(e)); }
+  } else if (!want && cineClickable) {
+    releaseCinematicClicks();
+  }
+  if (want && !cineWatcher) {
+    cineWatcher = event.on("mpv.time-pos.changed", function() {
+      if (cardVisible && overlayTheme === "cinematic") overlay.postMessage("setProgress", playbackTimes());
+    });
+  } else if (!want) {
+    stopCinematicWatcher();
+  }
+}
+
+function stopCinematicWatcher() {
+  if (!cineWatcher) return;
+  try { event.off("mpv.time-pos.changed", cineWatcher); } catch(e) {}
+  cineWatcher = null;
+}
+
+function releaseCinematicClicks() {
+  if (!cineClickable) return;
+  cineClickable = false;
+  if (!skipVisible && !askVisible) {
+    try { overlay.setClickable(false); } catch(e) { log("setClickable(false) failed: " + errStr(e)); }
+  }
+}
+
+function stopCinematic() {
+  stopCinematicWatcher();
+  releaseCinematicClicks();
+}
+
+function resumePlayback() {
+  try { core.resume(); }
+  catch(e) {
+    try { iina.mpv.set("pause", false); } catch(e2) { log("resume failed: " + errStr(e2)); }
+  }
 }
 
 // Skip intro/recap/credits: chapters first, then the online databases
@@ -274,10 +356,10 @@ async function segmentsFromApis(imdbId, season, episode) {
   if (season)  qs += "&season=" + encodeURIComponent(season);
   if (episode) qs += "&episode=" + encodeURIComponent(episode);
 
-  async function grab(label, url, parse) {
+  async function grab(label, url, parse, headers) {
     try {
       var r = await withTimeout(
-        iina.http.get(url, { headers: { "Accept": "application/json" } }),
+        iina.http.get(url, { headers: headers || { "Accept": "application/json" } }),
         HTTP_TIMEOUT_MS, label
       );
       if (r.statusCode !== 200) return;
@@ -309,7 +391,7 @@ async function segmentsFromApis(imdbId, season, episode) {
                       { vagueStart: vagueStart, vagueEnd: vagueEnd });
         });
       });
-    }),
+    }, { "Accept": "application/json", "User-Agent": APP_USER_AGENT }),
     // SkipDB answers 200 with nulls when it has nothing
     grab("SkipDB", "https://api.skipdb.tv/api/segments?" + qs, function(b) {
       var segs = b.segments || {};
@@ -325,19 +407,78 @@ async function segmentsFromApis(imdbId, season, episode) {
   return out;
 }
 
-// AniSkip wants MAL ids, ARM maps IMDb to MAL
-async function malIdFor(imdbTt, season) {
+// AniSkip and AniList use their own ids, ARM maps IMDb to them
+var armCache = {};
+async function armEntries(imdbTt, fresh) {
+  if (armCache[imdbTt] && !fresh) return armCache[imdbTt];
+  var r = await withTimeout(
+    iina.http.get("https://arm.haglund.dev/api/v2/imdb", {
+      params: { id: imdbTt, include: "myanimelist,anilist,themoviedb-season" },
+      headers: { "Accept": "application/json" }
+    }), HTTP_TIMEOUT_MS, "ARM lookup");
+  if (r.statusCode !== 200) return null;
+  var arr = r.data || JSON.parse(r.text || "[]");
+  if (!Array.isArray(arr)) return null;
+  armCache[imdbTt] = arr;
+  return arr;
+}
+
+// Episode counts and start dates, to walk a TMDB season split in parts
+async function anilistParts(ids) {
+  var r = await withTimeout(iina.http.post("https://graphql.anilist.co", {
+    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    data: { query: "query($ids:[Int]){Page(perPage:50){media(id_in:$ids,type:ANIME){id episodes startDate{year month day}}}}",
+            variables: { ids: ids.map(Number) } }
+  }), HTTP_TIMEOUT_MS, "AniList parts");
+  var body = r.data || JSON.parse(r.text || "{}");
+  return (body && body.data && body.data.Page && body.data.Page.media) || [];
+}
+
+function animeEntry(e, episode) {
+  return { mal: e.myanimelist ? String(e.myanimelist) : "", anilist: e.anilist ? String(e.anilist) : "", episode: episode };
+}
+
+// { mal, anilist, episode }, or null if it isn't anime
+async function animeEntryFor(imdbTt, season, episode, fresh) {
   try {
-    var r = await withTimeout(
-      iina.http.get("https://arm.haglund.dev/api/v2/imdb", {
-        params: { id: imdbTt, include: "myanimelist" },
-        headers: { "Accept": "application/json" }
-      }), HTTP_TIMEOUT_MS, "ARM lookup");
-    if (r.statusCode !== 200) return null;
-    var arr = r.data || JSON.parse(r.text || "[]");
-    if (!Array.isArray(arr) || !arr.length) return null;      // not anime
-    var e = arr[(Number(season) || 1) - 1] || arr[0];
-    return e && e.myanimelist ? String(e.myanimelist) : null;
+    var arr = await armEntries(imdbTt, fresh);
+    if (!arr || !arr.length) return null;
+    var s = Number(season) || 1, ep = Number(episode) || 1;
+    var seasoned = arr.some(function(e) { return e && e["themoviedb-season"] != null; });
+    // No season data: the old guess by position
+    if (!seasoned) {
+      var g = arr[s - 1] || arr[0];
+      return g && g.myanimelist ? animeEntry(g, ep) : null;
+    }
+    // ARM sorts by AniDB id, with films and specials mixed in
+    var parts = arr.filter(function(e) { return e && e["themoviedb-season"] === s && (e.myanimelist || e.anilist); });
+    if (!parts.length) return null;
+    // TMDB sometimes folds later seasons into this one (Jujutsu Kaisen), so count on through them
+    var later = arr.filter(function(e) { return e && e["themoviedb-season"] > s && e.anilist; })
+      .map(function(e) { return { myanimelist: e.myanimelist, anilist: e.anilist, later: true }; });
+    if (parts.length === 1 && !later.length) return animeEntry(parts[0], ep);
+    if (parts.some(function(e) { return !e.anilist; })) return null;
+    var single = parts.length === 1 ? parts[0] : null;
+    parts = parts.concat(later);
+    var media = [];
+    try { media = await anilistParts(parts.map(function(e) { return e.anilist; })); }
+    catch (e) { if (single) return animeEntry(single, ep); throw e; }
+    var byId = {};
+    media.forEach(function(m) { byId[m.id] = m; });
+    // One entry for the season: only past its last episode do the later ones matter
+    var own = single && byId[single.anilist] ? byId[single.anilist].episodes : null;
+    if (single && (!own || ep <= own)) return animeEntry(single, ep);
+    var date = function(m) { var d = (m && m.startDate) || {}; return (d.year || 9999) * 10000 + (d.month || 12) * 100 + (d.day || 31); };
+    parts.sort(function(a, b) { return date(byId[a.anilist]) - date(byId[b.anilist]); });
+    var left = ep;
+    for (var i = 0; i < parts.length; i++) {
+      var n = byId[parts[i].anilist] ? byId[parts[i].anilist].episodes : null;
+      var rest = parts.slice(i + 1).every(function(e) { return e.later; });
+      if (i === parts.length - 1 || (n && left <= n) || (!n && rest && !parts[i].later)) return animeEntry(parts[i], left);
+      if (!n) return null;
+      left -= n;
+    }
+    return null;
   } catch(e) { return null; }
 }
 
@@ -476,8 +617,8 @@ async function resolveSegments(info, forceRefresh) {
   }
 
   // AniSkip is more precise for anime
-  var mal = await malIdFor(imdb, info.season);
-  var anime = mal ? await segmentsFromAniSkip(mal, info.episode) : [];
+  var ae = await animeEntryFor(imdb, info.season, info.episode, forceRefresh);
+  var anime = ae && ae.mal ? await segmentsFromAniSkip(ae.mal, ae.episode) : [];
 
   var remote = await segmentsFromApis(imdb, info.season, info.episode);
   var merged = mergeSegments(remote);
@@ -571,7 +712,9 @@ function hideSkip() {
   activeSegment = null;
   skipVisible = false;
   overlay.postMessage("hideSkip", {});
-  try { overlay.setClickable(false); } catch(e) { log("setClickable(false) failed: " + errStr(e)); }
+  if (!askVisible && !cineClickable) {
+    try { overlay.setClickable(false); } catch(e) { log("setClickable(false) failed: " + errStr(e)); }
+  }
   syncOverlay();
 }
 
@@ -602,7 +745,7 @@ function stopTimeWatcher() {
   timeWatcher = null;
 }
 
-// Automatic Lookup: runs when the sidebar asks, answers with a sure match or "not sure"
+// Automatic Lookup: a sure match or "not sure"
 
 var AL_VIDEO_EXT = /\.(mkv|mp4|m4v|avi|mov|wmv|flv|webm|ts|m2ts|mts|mpg|mpeg|ogv|3gp|divx|m3u8|iso|rmvb|vob)$/i;
 var AL_POSTER = "https://image.tmdb.org/t/p/w500";
@@ -1082,7 +1225,16 @@ function alDominant(fits) {
   return fits[0].votes >= 50 && fits[0].votes >= 10 * (fits[1].votes || 0) ? fits[0] : null;
 }
 
-function alNotSure(reason, query) { return { info: null, reason: reason, query: query || "" }; }
+// guesses: near matches for the pause screen
+function alNotSure(reason, query, guesses) {
+  var out = { info: null, reason: reason, query: query || "" };
+  if (guesses && guesses.length) out.guesses = guesses.slice(0, 4);
+  return out;
+}
+function alGuesses(list) {
+  return list.slice().sort(function(a, b) { return b.votes - a.votes; })
+    .map(function(f) { return { info: f.info, year: f.year || 0 }; });
+}
 
 function alTvInfo(d, sd, ep, season) {
   var info = { isStream: false, showTitle: d.name, epTitle: ep.name || ("Episode " + ep.n),
@@ -1126,7 +1278,7 @@ async function alMatchTv(p, seconds, opts) {
   if (!cands.length) return alNotSure("TMDB has no show called “" + p.title + "”", p.title);
 
   // A show we can't check still blocks one that fits
-  var fits = [], why = "", unresolved = "";
+  var fits = [], near = [], why = "", unresolved = "";
   for (var i = 0; i < Math.min(3, cands.length); i++) {
     var d = await alTvDetails(cands[i].id);
     if (!d) continue;
@@ -1149,16 +1301,20 @@ async function alMatchTv(p, seconds, opts) {
       ep = sd ? sd.episodes.filter(function(e) { return e.n === p.episode; })[0] : null;
     }
     if (!ep) { why = "“" + d.name + "” has no S" + alPad2(season) + "E" + alPad2(p.episode); continue; }
-    if (!alLengthFits(seconds, ep.runtime, p.episodes)) { why = "the video's length doesn't match the episode"; continue; }
-    fits.push({ votes: d.votes, info: alTvInfo(d, sd, ep, season) });
+    if (!alLengthFits(seconds, ep.runtime, p.episodes)) {
+      why = "the video's length doesn't match the episode";
+      near.push({ votes: d.votes, info: alTvInfo(d, sd, ep, season), year: alYearOf(d.date) });
+      continue;
+    }
+    fits.push({ votes: d.votes, info: alTvInfo(d, sd, ep, season), year: alYearOf(d.date) });
   }
-  if (fits.length && unresolved) return alNotSure(unresolved, p.title);
+  if (fits.length && unresolved) return alNotSure(unresolved, p.title, alGuesses(fits));
   if (fits.length === 1) return { info: fits[0].info, query: p.title };
   if (fits.length > 1) {
     var top = alDominant(fits);
-    return top ? { info: top.info, query: p.title } : alNotSure("several shows called “" + p.title + "” fit", p.title);
+    return top ? { info: top.info, query: p.title } : alNotSure("several shows called “" + p.title + "” fit", p.title, alGuesses(fits));
   }
-  return alNotSure(unresolved || why || "no matching episode", p.title);
+  return alNotSure(unresolved || why || "no matching episode", p.title, unresolved ? null : alGuesses(near));
 }
 
 async function alMatchMovie(p, seconds) {
@@ -1172,21 +1328,21 @@ async function alMatchMovie(p, seconds) {
   if (p.year) cands = cands.filter(function(c) { var y = alYearOf(c.date); return y && Math.abs(y - p.year) <= 1; });
   if (!cands.length) return alNotSure("TMDB has no film called “" + p.title + "”" + (p.year ? " from " + p.year : ""), p.title);
 
-  var fits = [], why = "";
+  var fits = [], near = [], why = "";
   for (var i = 0; i < Math.min(3, cands.length); i++) {
     var d = await alMovieDetails(cands[i].id);
     if (!d) continue;
-    if (!alLengthFits(seconds, d.runtime, 1)) { why = "the video's length doesn't match the film"; continue; }
+    if (!alLengthFits(seconds, d.runtime, 1)) { why = "the video's length doesn't match the film"; near.push({ votes: d.votes, info: alMovieInfo(d), year: alYearOf(d.date) }); continue; }
     // On a plain name an obscure film is more likely a home video
-    if (d.votes < 10 && !p.tagged) { why = "“" + d.title + "” is too little-known to match on a plain name"; continue; }
-    fits.push({ votes: d.votes, info: alMovieInfo(d) });
+    if (d.votes < 10 && !p.tagged) { why = "“" + d.title + "” is too little-known to match on a plain name"; near.push({ votes: d.votes, info: alMovieInfo(d), year: alYearOf(d.date) }); continue; }
+    fits.push({ votes: d.votes, info: alMovieInfo(d), year: alYearOf(d.date) });
   }
   if (fits.length === 1) return { info: fits[0].info, query: p.title };
   if (fits.length > 1) {
     var top = alDominant(fits);
-    return top ? { info: top.info, query: p.title } : alNotSure("several films called “" + p.title + "” fit", p.title);
+    return top ? { info: top.info, query: p.title } : alNotSure("several films called “" + p.title + "” fit", p.title, alGuesses(fits));
   }
-  return alNotSure(why || "no matching film", p.title);
+  return alNotSure(why || "no matching film", p.title, alGuesses(near));
 }
 
 // Anime or not, and episodes per season
@@ -1230,7 +1386,7 @@ async function alAbsolute(d, n) {
 // Too generic to trust (Part 2, Day 3, IV)
 var AL_GENERIC_TITLE = /^(?:(?:part|pt|episode|ep|chapter|ch|day|night|week|vol|volume|disc|disk|cd|take|scene|clip|act|round|game|session|lesson|lecture|track|book|issue|no)\.?\s*)?(?:\d+|[ivxl]+|one|two|three|four|five|six|seven|eight|nine|ten)$/i;
 
-// "Breaking Bad - Felina": one episode with that exact title in a well-known show
+// "Breaking Bad - Felina": an exact episode title in a well-known show
 async function alMatchEpisodeTitle(show, title, seconds, year) {
   var want = alNorm(title);
   if (want.length < 3 || AL_GENERIC_TITLE.test(title)) return alNotSure("no matching episode", show);
@@ -1253,11 +1409,12 @@ async function alMatchEpisodeTitle(show, title, seconds, year) {
   if (unchecked) return alNotSure(unchecked, show);
   if (found.length !== 1) return alNotSure(found.length ? "several episodes called “" + title + "”" : "no episode called “" + title + "”", show);
   var f = found[0];
-  if (f.d.votes < 100) return alNotSure("“" + f.d.name + "” is too little-known to match on an episode's title", show);
-  if (year && Math.abs(alYearOf(f.ep.air) - year) > 1) return alNotSure("the year doesn't match the episode", show);
+  var guess = [{ info: alTvInfo(f.d, f.sd, f.ep, f.season), year: alYearOf(f.d.date) }];
+  if (f.d.votes < 100) return alNotSure("“" + f.d.name + "” is too little-known to match on an episode's title", show, guess);
+  if (year && Math.abs(alYearOf(f.ep.air) - year) > 1) return alNotSure("the year doesn't match the episode", show, guess);
   // Tighter than usual, a film can run twice an episode's length
   var ratio = f.ep.runtime > 0 ? seconds / (f.ep.runtime * 60) : 1;
-  if (ratio < 0.7 || ratio > 1.5) return alNotSure("the video's length doesn't match the episode", show);
+  if (ratio < 0.7 || ratio > 1.5) return alNotSure("the video's length doesn't match the episode", show, guess);
   return { info: alTvInfo(f.d, f.sd, f.ep, f.season), query: show };
 }
 
@@ -1279,7 +1436,7 @@ async function alSecondTry(p, seconds, out, reading) {
   return out;
 }
 
-// Only IINA's title (Backrooms): a popular film of the right length and nothing else by that name
+// Title only (Backrooms): a popular film of the right length, no namesakes
 async function alMatchBareTitle(p, seconds) {
   var films = await alTitleCandidates("movie", await alSearch("movie", p.title, null), p.title);
   var shows = await alTitleCandidates("tv", await alSearch("tv", p.title, null), p.title);
@@ -1287,10 +1444,10 @@ async function alMatchBareTitle(p, seconds) {
   for (var i = 0; i < Math.min(3, films.length); i++) {
     var d = await alMovieDetails(films[i].id);
     var ratio = d && d.runtime > 0 ? seconds / (d.runtime * 60) : 0;
-    if (ratio >= 0.9 && ratio <= 1.1) fits.push({ votes: d.votes, info: alMovieInfo(d) });
+    if (ratio >= 0.9 && ratio <= 1.1) fits.push({ votes: d.votes, info: alMovieInfo(d), year: alYearOf(d.date) });
   }
   var top = fits.length === 1 ? fits[0] : fits.length ? alDominant(fits) : null;
-  if (!top || !top.info || top.votes < 100) return alNotSure("only the title “" + p.title + "” to go on, and that isn't enough", p.title);
+  if (!top || !top.info || top.votes < 100) return alNotSure("only the title “" + p.title + "” to go on, and that isn't enough", p.title, alGuesses(fits.filter(function(f) { return f.info; })));
   return { info: top.info, query: p.title };
 }
 
@@ -1429,8 +1586,9 @@ async function autoLookup(d) {
   var forUrl = currentVideoUrl;
   if (!d || !d.url || d.url !== forUrl) return;
   var reply = { url: forUrl, info: null, query: "", reason: "" };
+  var out = null;
   try {
-    var out = await alLookup(alHints(), alSeconds);
+    out = await alLookup(alHints(), alSeconds);
     reply.info = out.info || null;
     reply.query = out.query || "";
     reply.reason = out.reason || "";
@@ -1441,10 +1599,93 @@ async function autoLookup(d) {
   }
   alCacheFlush();
   if (currentVideoUrl !== forUrl) return;
+  rememberAsk(d, reply, out);
   log("Automatic Lookup: " + (reply.info
     ? "found " + reply.info.showTitle + (reply.info.isMovie ? "" : " " + reply.info.code)
     : "not sure — " + reply.reason));
   sidebar.postMessage("autoLookupResult", reply);
+}
+
+// Which episode is this? Asked on pause when Automatic Lookup isn't sure
+
+// Not for extras, live streams, failed lookups or empty guesses
+function rememberAsk(d, reply, out) {
+  askFor = null;
+  if (reply.info || !out || !d || d.ask === false || d.ask === "false") return;
+  if (/^(it looks like a trailer|its length is unknown|couldn't ask TMDB|the lookup failed)/.test(reply.reason)) return;
+  var guesses = out.guesses || [];
+  if (!guesses.length && !reply.query) return;
+  askFor = { url: reply.url, guesses: guesses, query: reply.query, reason: reply.reason,
+             episode: reply.episode != null || guesses.some(function(g) { return !g.info.isMovie; }) };
+}
+
+function askApplies() {
+  return !!(askFor && askFor.url === currentVideoUrl && !currentEpisode && overlayEnabled && !askDismissed[askFor.url]);
+}
+
+function askHeading(a) {
+  if (a.guesses.length && a.guesses.every(function(g) { return g.info.isMovie; })) return "Which film is this?";
+  return a.episode ? "Which episode is this?" : "Which is this?";
+}
+
+function askCount(a) {
+  var n = a.guesses.length;
+  if (!n) return "Search for it";
+  if (n === 1) return "1 close match";
+  return n + (a.guesses.every(function(g) { return g.info.isMovie; }) ? " films fit" : " shows fit");
+}
+
+function askGuess(g) {
+  var i = g.info;
+  return { title: (i.isMovie ? i.epTitle : i.showTitle) || "",
+           sub: [g.year ? String(g.year) : "", i.isMovie ? "Film" : i.code || ""].filter(Boolean).join(" · "),
+           ep: i.isMovie ? "" : (i.epTitle || ""), poster: i.posterUrl || "" };
+}
+
+function showAsk(mode) {
+  if (!askApplies()) return;
+  var a = askFor, why = String(a.reason || "");
+  var file = "";
+  try { file = String(iina.mpv.getString("filename") || ""); } catch (e) {}
+  overlay.postMessage("showAsk", { mode: mode, heading: askHeading(a), count: askCount(a),
+    why: why ? why.charAt(0).toUpperCase() + why.slice(1) : "", file: file, guesses: a.guesses.map(askGuess) });
+  askVisible = true;
+  syncOverlay();
+  try { overlay.setClickable(true); } catch(e) { log("setClickable(true) failed: " + errStr(e)); }
+}
+
+function hideAsk() {
+  if (!askVisible) return;
+  askVisible = false;
+  overlay.postMessage("hideAsk", {});
+  if (!skipVisible && !cineClickable) {
+    try { overlay.setClickable(false); } catch(e) { log("setClickable(false) failed: " + errStr(e)); }
+  }
+  syncOverlay();
+}
+
+function forgetAsk() {
+  askFor = null;
+  hideAsk();
+}
+
+// A guess picked on the pause screen counts as the user's own pick
+function pickGuess(i) {
+  var a = askFor, g = a ? a.guesses[Number(i)] : null;
+  if (!g || a.url !== currentVideoUrl) return;
+  forgetAsk();
+  currentEpisode = g.info;
+  sidebar.postMessage("askPicked", { url: a.url, info: g.info });
+  log("Picked on the pause screen: " + (g.info.isMovie ? g.info.epTitle : g.info.showTitle + " " + g.info.code));
+  if (core.status.paused) showOverlay(g.info);
+}
+
+function askSearch() {
+  var a = askFor;
+  hideAsk();
+  if (!a) return;
+  sidebar.postMessage("askSearch", { url: a.url, query: a.query || "" });
+  try { sidebar.show(); } catch(e) { log("sidebar.show failed: " + errStr(e)); }
 }
 
 // Cast and Up next for the card, fetched only when switched on
@@ -1524,12 +1765,15 @@ function registerSidebarHandlers() {
   sidebar.onMessage("episodeSelected", function(info) {
     log("episodeSelected: " + (info ? info.epTitle : "null"));
     currentEpisode = info;
+    if (info) forgetAsk();
+    track(function(t) { t.identified(info); });
     resolveSegments(info);
     if (cardCast || cardNext) loadCardExtras(info).then(null, function() {});
   });
 
   sidebar.onMessage("clearEpisode", function() {
     currentEpisode = null;
+    track(function(t) { t.identified(null); });
     segments = [];
     hideSkip();
     hideOverlay();
@@ -1567,8 +1811,23 @@ function registerSidebarHandlers() {
   });
 
   sidebar.onMessage("setOverlayTheme", function(d) {
+    var was = overlayTheme;
     overlayTheme = d && d.value ? String(d.value) : "classic";
     overlay.postMessage("setTheme", { value: overlayTheme });
+    // Switching to or from Cinematic redraws the card
+    if (cardVisible && currentEpisode && (was === "cinematic") !== (overlayTheme === "cinematic")) showOverlay(currentEpisode);
+  });
+
+  // Cinematic options, sent only when changed
+  sidebar.onMessage("setCineOptions", function(d) {
+    if (!d) return;
+    cineOptions = {
+      synopsis: d.synopsis == null ? true  : msgFlag(d.synopsis),
+      poster:   d.poster   == null ? false : msgFlag(d.poster),
+      controls: d.controls == null ? true  : msgFlag(d.controls)
+    };
+    overlay.postMessage("setCineOptions", cineOptions);
+    if (cardVisible && overlayTheme === "cinematic") startCinematic();
   });
 
   // The sidebar sends these only once changed
@@ -1594,6 +1853,9 @@ function registerSidebarHandlers() {
 
   // The request carries the key too
   sidebar.onMessage("autoLookup", function(d) { if (d && d.key) tmdbKey = String(d.key); autoLookup(d); });
+
+  // Ask when unsure switched off, or Automatic Lookup itself
+  sidebar.onMessage("setAsk", function(d) { if (!d || !msgFlag(d.on)) forgetAsk(); });
 
   // Search again: skip the cache
   sidebar.onMessage("refreshSkip", function() {
@@ -1621,24 +1883,18 @@ function registerSidebarHandlers() {
     if (currentVideoUrl) {
       sidebar.postMessage("fileChanged", { url: currentVideoUrl });
     }
+    track(function(t) { t.hello(); });
   });
 
   // target=_blank doesn't work in IINA's web view
   sidebar.onMessage("openExternalUrl", function(d) {
-    if (d && d.url) {
-      try {
-        if (utils && typeof utils.openURL === "function") {
-          utils.openURL(d.url);
-        } else if (core && typeof core.openUrl === "function") {
-          core.openUrl(d.url);
-        } else {
-          // Fall back to /usr/bin/open
-          utils.exec("/usr/bin/open", [d.url]);
-        }
-      } catch(e) {
-        log("Failed to open URL: " + errStr(e));
-      }
-    }
+    if (d && d.url) openInBrowser(d.url);
+  });
+
+  // Watch tracking
+  ["trackingHello", "trackingConnect", "trackingCancel", "trackingCode", "trackingDisconnect",
+   "trackingMark", "trackingUnwatch", "trackingSetAuto", "trackingSetPercent", "trackingOpen"].forEach(function(name) {
+    sidebar.onMessage(name, function(d) { track(function(t) { return t.message(name, d); }); });
   });
 
   // IMDb ids early, for the opensubtitles.org link
@@ -2205,6 +2461,21 @@ function registerSidebarHandlers() {
   });
 }
 
+function openInBrowser(url) {
+  try {
+    if (utils && typeof utils.openURL === "function") {
+      utils.openURL(url);
+    } else if (core && typeof core.openUrl === "function") {
+      core.openUrl(url);
+    } else {
+      // Fall back to /usr/bin/open
+      utils.exec("/usr/bin/open", [url]);
+    }
+  } catch(e) {
+    log("Failed to open URL: " + errStr(e));
+  }
+}
+
 function setupSidebar() {
   if (!sidebarLoaded) {
     sidebar.loadFile("sidebar.html");
@@ -2213,7 +2484,7 @@ function setupSidebar() {
   }
 }
 
-// On a busy start the sidebar's settings can arrive before these handlers, so ask again
+// On a busy start the settings can beat these handlers, so ask again
 var sidebarSettingsIn = false;
 function askForSidebarSettings(tries) {
   setTimeout(function() {
@@ -2230,6 +2501,18 @@ function registerOverlayHandlers() {
   overlayHandlersRegistered = true;
   overlay.onMessage("closeOverlay", function() { hideOverlay(); });
   overlay.onMessage("skipSegment", function() { skipNow("button"); });
+  overlay.onMessage("resume", function() { resumePlayback(); });
+  overlay.onMessage("askOpen", function() {
+    if (!askApplies()) { hideAsk(); return; }
+    if (askFor.guesses.length) showAsk(askFor.guesses.length === 1 ? "one" : "pick");
+    else askSearch();
+  });
+  overlay.onMessage("askPick", function(d) { pickGuess(d && d.i); });
+  overlay.onMessage("askSearch", function() { askSearch(); });
+  overlay.onMessage("askLater", function() {
+    if (askFor) askDismissed[askFor.url] = true;
+    hideAsk();
+  });
 }
 
 // Works without the overlay
@@ -2241,6 +2524,37 @@ try {
   iina.console.log("[EpInfo] menu item failed: " + errStr(e));
 }
 
+// Tracking is optional, the plugin works without it
+var tracking = null;
+try {
+  var createTracking = require("./tracking.js");
+  tracking = createTracking({
+    http: iina.http, prefs: iina.preferences, log: log, errStr: errStr, withTimeout: withTimeout,
+    post: function(name, data) { sidebar.postMessage(name, data); },
+    osd: function(text) { try { core.osd(text); } catch(e) {} },
+    open: openInBrowser,
+    setTimeout: function(f, ms) { return setTimeout(f, ms); }, clearTimeout: function(id) { clearTimeout(id); },
+    setInterval: function(f, ms) { return setInterval(f, ms); }, clearInterval: function(id) { clearInterval(id); },
+    animeEntryFor: animeEntryFor,
+    imdbIds: function(info) { return resolveImdbIds(JSON.parse(JSON.stringify(info)), tmdbKey); },
+    mpvNumber: function(k) { try { return iina.mpv.getNumber(k) || 0; } catch(e) { return 0; } },
+    isPaused: function() { try { return !!core.status.paused; } catch(e) { return true; } },
+    version: "1.3.6", userAgent: APP_USER_AGENT
+  });
+} catch(e) {
+  iina.console.log("[EpInfo] tracking didn't load: " + errStr(e));
+}
+
+function track(fn) {
+  if (!tracking) return;
+  try {
+    var r = fn(tracking);
+    if (r && typeof r.then === "function") r.then(null, function(e) { log("Tracking: " + errStr(e)); });
+  } catch(e) {
+    log("Tracking: " + errStr(e));
+  }
+}
+
 // Events
 event.on("iina.window-loaded", function() {
   overlay.loadFile("overlay.html");
@@ -2250,11 +2564,13 @@ event.on("iina.window-loaded", function() {
 });
 
 event.on("iina.file-loaded", function() {
+  track(function(t) { t.fileChanged(); });
   setupSidebar();
   currentEpisode = null;
   segments = [];
   hideSkip();
   stopTimeWatcher();
+  forgetAsk();
   hideOverlay();
   // The sidebar keeps picks per URL
   try { currentVideoUrl = core.status.url || ""; } catch(e) { currentVideoUrl = ""; }
@@ -2273,8 +2589,20 @@ event.on("mpv.pause.changed", function() {
       }, pauseDelay * 1000);
     } else {
       log("Paused — no episode selected");
+      if (askApplies()) {
+        pauseTimer = setTimeout(function() {
+          pauseTimer = null;
+          if (core.status.paused && !currentEpisode) showAsk("chip");
+        }, pauseDelay * 1000);
+      }
     }
   } else {
+    hideAsk();
     hideOverlay();
   }
+  track(function(t) { t.paused(core.status.paused); });
 });
+
+// Leaving a file before the next loads, or the window closing
+event.on("mpv.end-file", function() { track(function(t) { t.ended(); }); });
+event.on("iina.window-will-close", function() { track(function(t) { t.closing(); }); });

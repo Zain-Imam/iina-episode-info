@@ -141,6 +141,52 @@
   /* Subtitle section */
   .sub-hd { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.35); margin-bottom: 8px; }
   .sub-sec { margin-bottom: 2px; }
+  /* Watch Tracking */
+  .tk-note { font-size: 10.5px; color: rgba(255,255,255,.38); line-height: 1.45; margin-bottom: 8px; }
+  .tk-acc { display: flex; align-items: center; gap: 9px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.09); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; }
+  .tk-logo { width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+  .tk-logo.sk { background: #fff; color: #000; }
+  .tk-logo.al { background: #02a9ff; color: #fff; }
+  .tk-txt { flex: 1; min-width: 0; }
+  .tk-name { font-size: 12px; font-weight: 600; color: #fff; }
+  .tk-sub { font-size: 10px; color: rgba(255,255,255,.38); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tk-sub.is-ok { color: rgba(48,209,88,.9); }
+  .tk-sub.is-warn { color: rgba(255,170,60,.9); }
+  .tk-link { background: none; border: none; color: rgba(255,255,255,.4); font-size: 11px; cursor: pointer; padding: 0; font-family: inherit; }
+  .tk-link:hover { color: #fff; }
+  .tk-err { font-size: 11px; color: rgba(255,120,120,.9); text-align: center; margin: -2px 0 8px; line-height: 1.4; }
+  .tk-box { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.09); border-radius: 8px; padding: 12px 12px 11px; margin-bottom: 8px; text-align: center; }
+  .tk-lbl { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.35); margin-bottom: 6px; }
+  .tk-t { font-size: 14px; font-weight: 700; color: #fff; line-height: 1.3; }
+  .tk-e { font-size: 11.5px; color: rgba(255,255,255,.55); margin-top: 2px; }
+  .tk-msg { font-size: 11.5px; color: rgba(255,255,255,.6); line-height: 1.45; }
+  .tk-code { font-family: "SF Mono", Menlo, monospace; font-size: 24px; font-weight: 600; letter-spacing: .14em; color: #fff; margin: 8px 0 6px; user-select: all; }
+  .tk-wait { font-size: 11px; color: rgba(255,255,255,.45); margin-bottom: 10px; }
+  .tk-row { display: flex; gap: 6px; justify-content: center; align-items: center; }
+  .tk-chips { display: flex; flex-direction: column; gap: 5px; margin: 10px 0 11px; }
+  .tk-chip { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11px; color: rgba(255,255,255,.6); }
+  .tk-chip b { color: #fff; font-weight: 600; }
+  .tk-chip.done b { color: rgba(48,209,88,.95); }
+  .tk-d { width: 14px; height: 14px; border-radius: 3px; display: grid; place-items: center; font-size: 8px; font-weight: 800; flex-shrink: 0; }
+  .tk-d.sk { background: #fff; color: #000; }
+  .tk-d.al { background: #02a9ff; color: #fff; }
+  .tk-bar { height: 3px; width: 70%; margin: 2px auto 0; border-radius: 2px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .tk-bar i { display: block; height: 100%; background: #02a9ff; }
+  .tk-done { font-size: 12px; font-weight: 700; color: rgba(48,209,88,.95); margin-top: 9px; }
+  .tk-red { background: #c0392b; border: none; color: #fff; font-size: 12px; font-weight: 600; padding: 7px 18px; border-radius: 6px; font-family: inherit; cursor: pointer; }
+  .tk-red:hover { background: #e50914; }
+  .tk-plain { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); color: rgba(255,255,255,.8); font-size: 12px; font-weight: 600; padding: 6px 16px; border-radius: 6px; font-family: inherit; cursor: pointer; }
+  .tk-plain:hover { background: rgba(255,255,255,.15); }
+  .tk-red:disabled, .tk-plain:disabled { opacity: .45; cursor: default; }
+  .tk-in { width: 100%; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 6px; padding: 6px 9px; color: #fff; font-size: 12px; font-family: inherit; outline: none; text-align: center; margin: 8px 0; }
+  .tk-in:focus { border-color: rgba(255,255,255,.28); }
+  .tk-steps { font-size: 11px; color: rgba(255,255,255,.55); line-height: 1.6; }
+  .tk-steps b { color: rgba(255,255,255,.8); font-weight: 600; }
+  #tk-slider { flex: 1; -webkit-appearance: none; height: 4px; background: rgba(255,255,255,.18); border-radius: 2px; outline: none; cursor: pointer; min-width: 0; }
+  #tk-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #e50914; cursor: pointer; }
+  .tk-pad { padding: 0 8px; }
+  .tk-font { font-family: inherit; }
+  #tk-val { font-size: 11px; color: rgba(255,255,255,.45); min-width: 30px; text-align: right; }
   /* Theme pills */
   .thm { flex:1; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
     color: rgba(255,255,255,.55); font-size: 10px; font-weight: 600; padding: 4px 0;
@@ -221,7 +267,7 @@
   <div style="display:flex;align-items:center;justify-content:space-between">
     <div>
       <div style="font-size:12px;font-weight:600;color:#fff">Automatic Lookup</div>
-      <div style="font-size:10px;color:rgba(255,255,255,.35);margin-top:2px">Experimental &nbsp;·&nbsp; Identifies the file by its name &nbsp;·&nbsp; shows nothing when unsure</div>
+      <div style="font-size:10px;color:rgba(255,255,255,.35);margin-top:2px">Experimental &nbsp;·&nbsp; Identifies the file by its name &nbsp;·&nbsp; never guesses when unsure</div>
     </div>
     <label style="position:relative;display:inline-block;width:44px;height:26px;flex-shrink:0;margin-left:10px;cursor:pointer">
       <input type="checkbox" id="auto-toggle" style="opacity:0;width:0;height:0;position:absolute" onchange="doToggleAutoLookup(this.checked)" />
@@ -229,6 +275,13 @@
         <span id="auto-thumb" style="position:absolute;height:20px;width:20px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:left .2s"></span>
       </span>
     </label>
+  </div>
+  <div id="ask-row" class="op-row" style="margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.07);display:none">
+    <div style="flex:1;min-width:0">
+      <div style="font-size:12px;font-weight:600;color:#fff">Ask when unsure</div>
+      <div class="op-note" style="margin-top:2px">On pause, pick from its best guesses</div>
+    </div>
+    <label class="sw"><input type="checkbox" id="ask-toggle" onchange="doToggleAsk(this.checked)" /><span class="sw-t"><span class="sw-k"></span></span></label>
   </div>
   <div id="auto-status" style="display:none;font-size:11px;color:rgba(255,255,255,.5);line-height:1.45;margin-top:6px"></div>
 </div>
@@ -472,6 +525,13 @@
     <div id="skip-status" style="font-size:11px;color:rgba(255,255,255,.4);line-height:1.45;margin-top:5px;display:none"></div>
   </details>
 
+  <hr class="div" />
+
+  <details class="sub-sec" data-k="tr">
+    <summary class="sub-hd">Watch Tracking</summary>
+    <div id="trk"></div>
+  </details>
+
 </div>
 
 <hr class="div" />
@@ -481,11 +541,29 @@
 <div class="op-wrap">
   <div class="op-row">
     <div class="sl" style="margin:0;flex:0 0 62px;white-space:nowrap">Theme</div>
-    <div id="theme-pills" style="display:flex;gap:4px;flex:1">
+    <div id="theme-pills" style="display:flex;flex-wrap:wrap;gap:4px;flex:1">
       <button class="thm" data-t="classic" onclick="doSetTheme('classic')">Classic</button>
       <button class="thm" data-t="compact" onclick="doSetTheme('compact')">Compact</button>
       <button class="thm" data-t="poster"  onclick="doSetTheme('poster')">Poster</button>
       <button class="thm" data-t="glass"   onclick="doSetTheme('glass')">Glass</button>
+      <button class="thm" data-t="cinematic" onclick="doSetTheme('cinematic')" title="Fullscreen shade over the paused frame">Cinematic</button>
+    </div>
+  </div>
+  <div id="cine-rows" style="display:none">
+    <div class="op-row" style="margin-top:7px">
+      <div class="op-name">Synopsis</div>
+      <div class="op-note">The episode or film summary</div>
+      <label class="sw"><input type="checkbox" id="cine-syn-toggle" onchange="doSetCineOption('synopsis', this.checked)" /><span class="sw-t"><span class="sw-k"></span></span></label>
+    </div>
+    <div class="op-row" style="margin-top:7px">
+      <div class="op-name">Artwork</div>
+      <div class="op-note">The poster beside the title</div>
+      <label class="sw"><input type="checkbox" id="cine-poster-toggle" onchange="doSetCineOption('poster', this.checked)" /><span class="sw-t"><span class="sw-k"></span></span></label>
+    </div>
+    <div class="op-row" style="margin-top:7px">
+      <div class="op-name">Controls</div>
+      <div class="op-note">Resume button and progress</div>
+      <label class="sw"><input type="checkbox" id="cine-ctl-toggle" onchange="doSetCineOption('controls', this.checked)" /><span class="sw-t"><span class="sw-k"></span></span></label>
     </div>
   </div>
   <div class="op-row" id="glass-row" style="margin-top:7px;display:none">
@@ -496,7 +574,7 @@
       <button class="thm" data-g="colorful" onclick="doSetGlassStyle('colorful')" title="The poster, blurred and bright">Colorful</button>
     </div>
   </div>
-  <div class="op-row" style="margin-top:7px">
+  <div class="op-row" id="width-row" style="margin-top:7px">
     <div class="sl" style="margin:0;flex:0 0 62px;white-space:nowrap">Width</div>
     <input type="range" id="width-slider" min="40" max="100" value="100" oninput="doSetWidth(this.value)" />
     <span id="width-val">Auto</span>
@@ -511,11 +589,11 @@
     </div>
   </div>
   <div class="op-row" style="margin-top:7px">
-    <div class="sl" style="margin:0;flex:0 0 62px;white-space:nowrap">Shade</div>
+    <div class="sl" style="margin:0;flex:0 0 62px;white-space:nowrap" id="shade-label">Shade</div>
     <input type="range" id="opacity-slider" min="0" max="100" value="72" oninput="doSetOpacity(this.value)" />
     <span id="opacity-val">72%</span>
   </div>
-  <div class="op-row" style="margin-top:7px">
+  <div class="op-row" id="vpos-row" style="margin-top:7px">
     <div class="sl" style="margin:0;flex:0 0 62px;white-space:nowrap">Position</div>
     <input type="range" id="vpos-slider" min="0" max="100" value="50" oninput="doSetVPos(this.value)" />
     <span id="vpos-val">Center</span>
@@ -539,7 +617,7 @@
     <div class="op-note">The next episode and its date</div>
     <label class="sw"><input type="checkbox" id="next-toggle" onchange="doToggleNext(this.checked)" /><span class="sw-t"><span class="sw-k"></span></span></label>
   </div>
-  <div class="op-note" style="margin-top:6px">Compact is a single line, so it shows neither.</div>
+  <div class="op-note" style="margin-top:6px">Compact is a single line, so it shows neither. Cinematic keeps Up next behind a button, so it never spoils by itself.</div>
 </div>
 
 <script>
@@ -946,8 +1024,40 @@ function paintAutoToggle(on) {
   if (box) box.checked = on;
   if (tr) tr.style.background = on ? "rgba(48,209,88,.85)" : "rgba(255,255,255,.2)";
   if (th) th.style.left = on ? "21px" : "3px";
+  var row = document.getElementById("ask-row");
+  if (row) row.style.display = on ? "flex" : "none";
+  var ask = document.getElementById("ask-toggle");
+  if (ask) ask.checked = askOn();
 }
 paintAutoToggle(autoLookupOn());
+
+// Ask when unsure: on unless switched off
+function askOn() {
+  try { return localStorage.getItem("epinfo_auto_ask") !== "false"; } catch(e) { return true; }
+}
+function doToggleAsk(on) {
+  try { localStorage.setItem("epinfo_auto_ask", on ? "true" : "false"); } catch(e) {}
+  iina.postMessage("setAsk", { on: !!on });
+}
+
+// A guess picked on the pause screen: the same as picking it here
+iina.onMessage("askPicked", function(d) {
+  if (!d || !d.info || d.url !== currentVideoUrl) return;
+  autoHint = null;
+  saveSelection(d.info);
+  autoStatus("");
+});
+
+// No, search: the search below, ready to pick from
+iina.onMessage("askSearch", function(d) {
+  if (!d || d.url !== currentVideoUrl) return;
+  var q = document.getElementById("q");
+  if (!q) return;
+  if (!q.value && d.query) q.value = d.query;
+  if (q.value && !document.getElementById("panel")._searchCache) doSearch(true);
+  try { q.scrollIntoView({ block: "center" }); } catch(e) {}
+  q.focus();
+});
 
 function loadAutoMap() {
   try { return JSON.parse(localStorage.getItem("epinfo_auto_map") || "{}") || {}; }
@@ -990,6 +1100,7 @@ function doToggleAutoLookup(on) {
     if (currentVideoUrl && !document.getElementById("saved").classList.contains("on")) startAutoLookup(currentVideoUrl);
   } else {
     autoStatus("");
+    iina.postMessage("setAsk", { on: false });
     // Off means off, a match on screen goes too
     if (autoShown) { autoShown = false; showUnidentified(); }
   }
@@ -1001,7 +1112,7 @@ function startAutoLookup(url) {
   if (hit && hit.info) { showAutoMatch(hit.info); return; }
   if (!TK) { autoStatus("Automatic Lookup needs your TMDB key — add it below."); return; }
   autoStatus("Looking it up…");
-  iina.postMessage("autoLookup", { url: url, key: TK });
+  iina.postMessage("autoLookup", { url: url, key: TK, ask: askOn() });
 }
 
 function showAutoMatch(info) {
@@ -1019,7 +1130,7 @@ iina.onMessage("autoLookupResult", function(d) {
     showAutoMatch(d.info);
   } else {
     var q = document.getElementById("q");
-    // Search for it so the right one is a click away, unless the user typed something
+    // Prefill a search unless the user typed something
     var searching = !!(q && !q.value && d.query);
     autoHint = searching && d.season != null && d.episode != null ? { url: d.url, season: d.season, episode: d.episode } : null;
     autoStatus(searching ? "Not sure what this is — pick it below." : "Not sure what this is — search below.", d.reason);
@@ -1066,7 +1177,7 @@ iina.onMessage("fileChanged", function(d){
     restoreSelection(saved);
   } else {
     showUnidentified();
-    // Only when switched on; the user's own pick always wins
+    // Only when switched on, the user's pick always wins
     if (autoLookupOn() && currentVideoUrl) startAutoLookup(currentVideoUrl);
   }
 });
@@ -1230,10 +1341,22 @@ function paintThemePills(t) {
   paintWidth(t);
   paintPosterSide(t);
   paintGlassStyle(t);
+  paintCineRows(t);
 }
 
-// Card width; unset is the theme's own (Auto)
-var THEME_WIDTH = { classic: 100, compact: 100, poster: 72, glass: 76 };
+// Width, side and position don't apply to Cinematic
+function paintCineRows(t) {
+  t = t || localStorage.getItem("epinfo_overlay_theme") || "classic";
+  var cine = t === "cinematic";
+  document.getElementById("cine-rows").style.display = cine ? "" : "none";
+  document.getElementById("width-row").style.display = cine ? "none" : "";
+  document.getElementById("vpos-row").style.display = cine ? "none" : "";
+  if (cine) document.getElementById("poster-row").style.display = "none";
+  document.getElementById("shade-label").textContent = cine ? "Gradient" : "Shade";
+}
+
+// Card width, unset means the theme's own (Auto)
+var THEME_WIDTH = { classic: 100, compact: 100, poster: 72, glass: 76, cinematic: 100 };
 function savedWidth() {
   var v = parseInt(localStorage.getItem("epinfo_overlay_width") || "", 10);
   return isNaN(v) ? null : Math.max(40, Math.min(100, v));
@@ -1257,7 +1380,7 @@ function doResetWidth() {
   iina.postMessage("setOverlayWidth", { value: null });
 }
 
-// Poster side; unset is the theme's own (Auto). Compact has no poster
+// Poster side, unset means the theme's own. Compact has none
 function savedPosterSide() {
   var v = localStorage.getItem("epinfo_poster_side");
   return v === "left" || v === "right" ? v : null;
@@ -1278,7 +1401,7 @@ function doSetPosterSide(v) {
   iina.postMessage("setPosterSide", { value: side });
 }
 
-// Glass style: Frosted unless Clear or Colorful is picked; the row shows only with Glass
+// Glass style, Frosted by default, shown only for Glass
 function savedGlassStyle() {
   var v = localStorage.getItem("epinfo_glass_style");
   return v === "clear" || v === "colorful" ? v : null;
@@ -1316,6 +1439,25 @@ function doToggleNext(on) {
   try { localStorage.setItem("epinfo_card_next", on ? "true" : "false"); } catch(e) {}
   iina.postMessage("setCardNext", { on: !!on });
 }
+// Cinematic: synopsis and controls on, artwork off
+var CINE_DEFAULTS = { synopsis: true, poster: false, controls: true };
+function cineOptions() {
+  return {
+    synopsis: cardFlag("epinfo_cine_synopsis", CINE_DEFAULTS.synopsis),
+    poster:   cardFlag("epinfo_cine_poster",   CINE_DEFAULTS.poster),
+    controls: cardFlag("epinfo_cine_controls", CINE_DEFAULTS.controls)
+  };
+}
+function paintCineOptions() {
+  var o = cineOptions();
+  document.getElementById("cine-syn-toggle").checked    = o.synopsis;
+  document.getElementById("cine-poster-toggle").checked = o.poster;
+  document.getElementById("cine-ctl-toggle").checked    = o.controls;
+}
+function doSetCineOption(k, on) {
+  try { localStorage.setItem("epinfo_cine_" + k, on ? "true" : "false"); } catch(e) {}
+  iina.postMessage("setCineOptions", cineOptions());
+}
 // Only what differs from the defaults
 function sendCardSettings() {
   var w = savedWidth();
@@ -1325,12 +1467,18 @@ function sendCardSettings() {
   if (savedGlassStyle()) iina.postMessage("setGlassStyle", { value: savedGlassStyle() });
   if (cardFlag("epinfo_card_cast", false)) iina.postMessage("setCardCast", { on: true });
   if (cardFlag("epinfo_card_next", false)) iina.postMessage("setCardNext", { on: true });
+  var co = cineOptions();
+  if (co.synopsis !== CINE_DEFAULTS.synopsis || co.poster !== CINE_DEFAULTS.poster || co.controls !== CINE_DEFAULTS.controls) {
+    iina.postMessage("setCineOptions", co);
+  }
 }
 (function() {
   paintWidth();
   paintPosterSide();
   paintGlassStyle();
   paintCardSwitches();
+  paintCineOptions();
+  paintCineRows();
 })();
 function doSetTheme(t) {
   try { localStorage.setItem("epinfo_overlay_theme", t); } catch(e) {}
@@ -1540,7 +1688,7 @@ function renderRecents() {
     html += '<div class="rc" onclick="applyRecent(' + i + ')">' +
               '<div class="rc-img" style="' + img + '"></div>' +
               '<div class="rc-txt">' +
-                '<div class="rc-t">' + htmlEsc(info.showTitle || info.epTitle || "Untitled") + '</div>' +
+                '<div class="rc-t">' + htmlEsc((info.isMovie ? info.epTitle : info.showTitle) || info.showTitle || info.epTitle || "Untitled") + '</div>' +
                 '<div class="rc-s">' + sub + '</div>' +
               '</div>' +
               '<button class="rc-b' + (items[i].pinned ? ' pinned' : '') + '" title="Pin" ' +
@@ -1901,7 +2049,7 @@ iina.onMessage("subdlSearchResult", function(d) {
 
   var allResults = d.results || [];
 
-  // SubDL often ignores season/episode: exact matches first, then season packs, then the rest
+  // SubDL often ignores season/episode, so exact matches first, then packs
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem("epinfo_ep") || "null"); } catch(e) {}
   var displayed = allResults;
@@ -2230,6 +2378,140 @@ iina.onMessage("subDownloadResult", function(d) {
 });
 function doOsNone() { osLoadedIdx = -1; osPendingIdx = null; iina.postMessage("clearSub", {}); renderOs(); }
 
+
+// Watch Tracking: main.js holds the accounts, this only shows them
+var trkState = null, trkTick = null;
+function doTrk(name, data) { iina.postMessage(name, data || {}); }
+function trkAcc(k, name, sub, cls, btn) {
+  return '<div class="tk-acc"><div class="tk-logo ' + k + '">' + (k === "sk" ? "S" : "A") + '</div>' +
+    '<div class="tk-txt"><div class="tk-name">' + name + '</div><div class="tk-sub' + (cls ? " " + cls : "") + '">' + htmlEsc(sub) + '</div></div>' + (btn || "") + '</div>';
+}
+function trkBtn(cls, label, call) {
+  return '<button class="' + cls + '" data-trk="' + htmlEsc(JSON.stringify(call)) + '">' + label + '</button>';
+}
+function trkLeft(until) {
+  var s = Math.max(0, Math.round((until - Date.now()) / 1000));
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " left";
+}
+function renderTracking() {
+  var el = document.getElementById("trk");
+  if (!el) return;
+  var s = trkState || { simkl: {}, anilist: {}, auto: true, percent: 95, now: null };
+  var sk = s.simkl || {}, al = s.anilist || {};
+  var h = "";
+  if (!sk.connected && !al.connected && !sk.connecting && !al.waiting) {
+    h += '<div class="tk-note">Optional. Connect an account and what you finish is marked as watched on it.</div>';
+  }
+  if (sk.connected) {
+    h += trkAcc("sk", "Simkl", "Connected" + (sk.user ? " as " + sk.user : ""), "is-ok", trkBtn("tk-link", "Disconnect", ["trackingDisconnect", { service: "simkl" }]));
+  } else if (sk.connecting) {
+    h += trkAcc("sk", "Simkl", "Connecting…", "", "");
+    h += '<div class="tk-box"><div class="tk-lbl">Connect Simkl</div>' +
+      '<div class="tk-msg">Simkl opened in your browser.<br>If it asks for a code, enter:</div>' +
+      '<div class="tk-code">' + htmlEsc(sk.connecting.code) + '</div>' +
+      '<div class="tk-wait"><span class="sp"></span>Waiting for you · <span id="tk-left">' + trkLeft(sk.connecting.until) + '</span></div>' +
+      '<div class="tk-row">' + trkBtn("tk-plain", "Open the page", ["trackingOpen", { service: "simkl" }]) +
+      trkBtn("tk-link tk-pad", "Cancel", ["trackingCancel", { service: "simkl" }]) + '</div></div>';
+  } else {
+    h += trkAcc("sk", "Simkl", "Shows, anime, films · not connected", "", trkBtn("pb tk-font", "Connect", ["trackingConnect", { service: "simkl" }]));
+  }
+  if (sk.error) h += '<div class="tk-err">' + htmlEsc(sk.error) + '</div>';
+
+  if (al.connected) {
+    h += trkAcc("al", "AniList", al.expiresSoon ? "Sign-in ends soon, connect again" : "Connected" + (al.user ? " as " + al.user : ""), al.expiresSoon ? "is-warn" : "is-ok",
+      trkBtn("tk-link", "Disconnect", ["trackingDisconnect", { service: "anilist" }]));
+  } else if (al.waiting) {
+    h += trkAcc("al", "AniList", "Connecting…", "", "");
+    h += '<div class="tk-box"><div class="tk-lbl">Connect AniList</div>' +
+      '<div class="tk-steps">AniList opened in your browser.<br><b>Authorize</b>, then copy the code it shows<br>and paste it here.</div>' +
+      '<input class="tk-in" id="tk-code" placeholder="Paste the code from AniList" autocomplete="off" />' +
+      '<div class="tk-row">' + trkBtn("tk-red", "Connect", ["code"]) +
+      trkBtn("tk-link tk-pad", "Open again", ["trackingOpen", { service: "anilist" }]) +
+      trkBtn("tk-link tk-pad", "Cancel", ["trackingCancel", { service: "anilist" }]) + '</div></div>';
+  } else {
+    h += trkAcc("al", "AniList", "Anime only · not connected", "", trkBtn("pb tk-font", "Connect", ["trackingConnect", { service: "anilist" }]));
+  }
+  if (al.error) h += '<div class="tk-err">' + htmlEsc(al.error) + '</div>';
+
+  var n = s.now;
+  if (n && !n.ready) {
+    h += '<div class="tk-box"><div class="tk-lbl">Playing now</div><div class="tk-msg">Not identified yet. Pick the episode above and it will be tracked.</div></div>';
+  } else if (n) {
+    h += '<div class="tk-box"><div class="tk-lbl">Playing now</div>' +
+      '<div class="tk-t">' + htmlEsc(n.title) + '</div><div class="tk-e">' + htmlEsc(n.line) + '</div>';
+    if (n.watched) h += '<div class="tk-done">&#10003; Watched</div>';
+    h += '<div class="tk-chips"' + (n.watched ? ' style="margin-top:6px"' : '') + '>';
+    if (n.simkl) h += '<div class="tk-chip' + (n.simkl.watched ? " done" : "") + '"><span class="tk-d sk">S</span>Simkl · <b>' + htmlEsc(n.simkl.text) + '</b></div>';
+    if (n.anilist) {
+      h += '<div class="tk-chip' + (n.anilist.watched ? " done" : "") + '"><span class="tk-d al">A</span>AniList · <b>' + htmlEsc(n.anilist.text) + '</b></div>';
+      if (n.anilist.total) h += '<div class="tk-bar"><i style="width:' + Math.min(100, Math.round(100 * n.anilist.progress / n.anilist.total)) + '%"></i></div>';
+    }
+    h += '</div>';
+    if (n.note) h += '<div class="tk-msg" style="margin-bottom:8px">' + htmlEsc(n.note) + '</div>';
+    var canMark = !!n.simkl || (n.anilist && n.anilist.total !== undefined);
+    if (n.watched) h += trkBtn("tk-plain", n.busy ? "Saving…" : "Unwatch", ["trackingUnwatch"]);
+    else if (canMark) h += trkBtn("tk-red", n.busy ? "Saving…" : "Mark as watched", ["trackingMark"]);
+    if (n.simkl && n.simkl.link) h += '<div style="margin-top:8px">' + trkBtn("tk-link", "Find it on Simkl", ["trackingOpen", { url: n.simkl.link }]) + '</div>';
+    h += '</div>';
+  }
+  if (sk.connected || al.connected) {
+    var pct = Math.max(50, Math.min(100, Number(s.percent) || 95));
+    h += '<div class="op-wrap" style="margin-top:2px"><div class="op-row"><div style="flex:1;min-width:0">' +
+      '<div style="font-size:12px;font-weight:600;color:#fff">Mark as watched when I finish</div>' +
+      '<div class="op-note" style="margin-top:2px">Also tells Simkl what you’re watching</div></div>' +
+      '<label class="sw"><input type="checkbox" id="tk-auto"' + (s.auto ? " checked" : "") + ' /><span class="sw-t"><span class="sw-k"></span></span></label></div>' +
+      '<div class="op-row" style="margin-top:9px"><div class="sl" style="margin:0;flex:0 0 76px;white-space:nowrap">Watched at</div>' +
+      '<input type="range" id="tk-slider" min="50" max="100" value="' + pct + '" />' +
+      '<span id="tk-val">' + pct + '%</span></div></div>';
+  }
+  // Don't reset a slider mid-drag or a half-typed code
+  if (document.activeElement && document.activeElement.id === "tk-slider") return;
+  var typed = document.getElementById("tk-code");
+  var keep = typed ? typed.value : "";
+  el.innerHTML = h;
+  var again = document.getElementById("tk-code");
+  if (again && keep) again.value = keep;
+  if (trkTick) { clearInterval(trkTick); trkTick = null; }
+  if (sk.connecting) trkTick = setInterval(function () {
+    var left = document.getElementById("tk-left");
+    if (left && trkState && trkState.simkl && trkState.simkl.connecting) left.textContent = trkLeft(trkState.simkl.connecting.until);
+  }, 1000);
+}
+// AniList's code is a token; its expiry date is inside it
+function doTrkCode() {
+  var el = document.getElementById("tk-code");
+  var code = el ? el.value.trim() : "";
+  if (!code) { if (el) el.focus(); return; }
+  var exp = 0;
+  try {
+    var m = /access_token=([^&\s]+)/.exec(code);
+    var part = (m ? m[1] : code).split(".")[1] || "";
+    exp = JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/"))).exp || 0;
+  } catch (e) {}
+  doTrk("trackingCode", { code: code, exp: exp });
+}
+// Buttons carry their call, so no quotes inside onclick
+(function () {
+  var box = document.getElementById("trk");
+  if (!box) return;
+  box.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest("[data-trk]") : null;
+    if (!b) return;
+    var call = JSON.parse(b.getAttribute("data-trk"));
+    if (call[0] === "code") doTrkCode(); else doTrk(call[0], call[1]);
+  });
+  box.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && ev.target.id === "tk-code") doTrkCode(); });
+  box.addEventListener("change", function (ev) {
+    if (ev.target.id === "tk-auto") doTrk("trackingSetAuto", { on: ev.target.checked });
+    if (ev.target.id === "tk-slider") doTrk("trackingSetPercent", { value: Number(ev.target.value) });
+  });
+  box.addEventListener("input", function (ev) {
+    if (ev.target.id === "tk-slider") document.getElementById("tk-val").textContent = ev.target.value + "%";
+  });
+})();
+iina.onMessage("trackingState", function (d) { trkState = d || null; renderTracking(); });
+renderTracking();
+setTimeout(function () { doTrk("trackingHello"); }, 900);
 </script>
 <script>
 // Remember which subtitle sections are open

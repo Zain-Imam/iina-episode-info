@@ -40,8 +40,9 @@
 
 - **TMDB-powered episode & movie info** — search any title, see show name, episode title, code, air date, rating, synopsis, and poster
 - **Auto-overlay on pause** — info card appears when you pause, vanishes when you resume
-- **Automatic Lookup** *(experimental)* — identifies what's playing from its file name or link, so the card is ready without searching. Works with local files, Stremio, debrid links and most online links. When it isn't sure, it shows nothing rather than guess
-- **Four overlay themes** — Classic (full-width card), Compact (a single unobtrusive line), Poster Focus (a floating card led by the poster), or Glass (a floating card in three styles: Frosted and Colorful fill it with the episode's own artwork, blurred; Clear is see-through)
+- **Automatic Lookup** *(experimental)* — identifies what's playing from its file name or link, so the card is ready without searching. Works with local files, Stremio, debrid links and most online links. When it isn't sure it never guesses: on pause it asks **Which episode is this?** and shows its best guesses
+- **Watch tracking** — connect **Simkl** or **AniList** and what you finish is marked as watched there. Off until you connect an account
+- **Five overlay themes** — Classic (full-width card), Compact (a single unobtrusive line), Poster Focus (a floating card led by the poster), Glass (a floating card in three styles: Frosted and Colorful fill it with the episode's own artwork, blurred; Clear is see-through), or Cinematic (no card: a dark gradient over the paused frame, a large title, progress and a Resume button)
 - **Customizable overlay** — adjustable width, poster side, shade, vertical position (top / center / bottom) and pause delay, plus the cast and the next episode on the card if you want them
 - **Skip intro, recap and credits** *(experimental)* — a button appears over the video when there is something to skip. No account or API key needed, but coverage depends on community-contributed data
 - **Recent picks & recent searches** — reuse a recent show in one click, or re-run a recent search without retyping it
@@ -95,6 +96,13 @@ You can use any combination of the three sources. They search independently, so 
 
 Uses the same TMDB key. Turn on **Automatic Lookup** at the top of the sidebar; it is off until you do.
 
+### Optional — Watch tracking
+
+Open **Watch Tracking** in the sidebar and connect either service, or both. No password is ever typed into the plugin:
+
+- **Simkl** (shows, anime and films) — click **Connect**. Simkl opens in your browser; approve it there (enter the code from the sidebar if it asks) and the sidebar connects by itself
+- **AniList** (anime) — click **Connect**, authorize in your browser, then copy the code AniList shows and paste it into the sidebar. It lasts a year; the sidebar tells you when to connect again
+
 ### Nothing to set up — Skip Intro *(experimental)*
 
 Skip intro works with no account and no API key. Open **Skip Intro & Credits** in the sidebar and turn it on.
@@ -125,7 +133,8 @@ With **Automatic Lookup** on, a file you haven't identified yourself is looked u
 - **Where the name comes from** — the file name, the link, the folder it sits in (`Show/Season 1/01.mkv`), the title stored in the file, or, for Stremio torrents, Stremio's own streaming server on your Mac. Links that hide the name (TorBox and other debrid or cloud links) are named by the server itself, the way a download would be. Links that carry an IMDb id (such as Comet's) are matched exactly
 - **Only what it can confirm** — the title must match TMDB (or its original or alternative title), the year must agree, the episode must exist, and the video's length must fit. A title on its own, with no year or episode, is only matched to a well-known film whose length is right and that no other film or show shares its name with. Shows or films that share a name with nothing to tell them apart, trailers, samples, clips, live streams and names with nothing in them all stay unidentified
 - **Episode titles and anime numbers** — `Breaking Bad - Felina` is found when the show has exactly one episode by that name, and anime numbered from the first episode (`One Piece - 1089`) when the number is past the end of any single season
-- **Not sure? One click** — it searches for what it found, so you only pick the right result. For a show, picking it opens the file's own episode
+- **Not sure? It asks** — when you pause, a small **Which episode is this?** (or **Which film is this?**) appears in the middle of the video. Click it to see its best guesses with their posters and pick one; it's saved as your own pick. **Not now** leaves that file alone until IINA restarts, and **Ask when unsure** under Automatic Lookup turns the question off
+- **Or one click in the sidebar** — it also searches for what it found, so you only pick the right result. For a show, picking it opens the file's own episode
 - **Wrong?** — press **Not right? Search** on the card. That file won't be guessed again, the search runs for you, and the pick you make instead is remembered as yours
 - **Your picks always win** — a file you identified yourself is never looked up, and matches never appear in Recent Picks
 - **Quick on the next episode** — TMDB answers are kept on your Mac for a day to a week, so the rest of a season needs almost no requests
@@ -143,6 +152,16 @@ Turn on **Skip Intro & Credits** in the sidebar. When playback reaches an intro,
 
 Timings come first from the chapter markers inside your video file, which are exact and need no internet. If the file has none, three free databases — **IntroDB**, **TheIntroDB** and **SkipDB** — are asked at once, and where several agree, that agreement is preferred. Coverage is good for popular shows and thinner for very new or niche ones; the sidebar shows what was found.
 
+### Watch tracking
+
+With an account connected, **Watch Tracking** shows what's playing and whether it's watched there: Simkl's watched or not, AniList's progress (*4 of 28 watched*).
+
+- **Marked when you finish** — at the point set by **Watched at** (95% unless you move the slider, anywhere from 50% to 100%), the episode or film is marked watched and IINA shows *Marked as watched on Simkl*. Simkl also hears when you play and pause, so it shows what you're watching now
+- **By hand** — **Mark as watched** and **Unwatch** work any time. Turn off **Mark as watched when I finish** and nothing is sent unless you press them
+- **Only what's certain** — a file that isn't identified for sure is never sent anywhere
+- **AniList never goes backwards** — rewatching an earlier episode leaves your progress alone, the last episode completes the show, and a show on your Dropped list is left as it is. Anything that isn't anime is skipped
+- **Unwatch** puts back what was there before: AniList's old progress, and a film back on Simkl's Plan to watch
+
 ### Recent picks and recent searches
 
 Under the search box you'll find:
@@ -158,7 +177,7 @@ The sidebar has controls for:
 - **Show Overlay on Pause** — toggle the overlay entirely on/off
 - **Overlay Shade** — adjust background darkness (0–100%)
 - **Overlay Position** — anchor the card to the top, center, or bottom of the video
-- **Theme** — Classic, Compact, Poster Focus or Glass. Glass has a **Style**: **Frosted** (the poster, blurred and dark), **Colorful** (blurred and bright) or **Clear** (see-through)
+- **Theme** — Classic, Compact, Poster Focus, Glass or Cinematic. Glass has a **Style**: **Frosted** (the poster, blurred and dark), **Colorful** (blurred and bright) or **Clear** (see-through). Cinematic has its own switches: **Synopsis**, **Artwork** (the poster beside the title) and **Controls** (Resume and progress); there the Shade slider sets the gradient, and Up next waits behind a button so it never spoils anything
 - **Width** — anything from 40% of the window to full width, for every theme. **Auto** goes back to the theme's own width
 - **Poster** — **Left** or **Right** for the poster. **Auto** keeps each theme's own side: right in Classic, left in Poster Focus and Glass
 - **Pause Delay** — change how many seconds to wait after pausing before the overlay appears
@@ -176,10 +195,12 @@ This plugin only contacts:
 - `sub.wyzie.ru` / `sub.wyzie.io` — for subtitle search (optional)
 - `api.introdb.app` / `api.theintrodb.org` / `api.skipdb.tv` — for intro and credit timings (only when Skip Intro is on)
 - `arm.haglund.dev` / `api.aniskip.com` — to look up anime openings and endings (only when Skip Intro is on)
+- `api.simkl.com` / `graphql.anilist.co` — for watch tracking, only once you connect an account. AniList is also asked how a split anime season is numbered, so skip times come from the right part
+- `simkl.com` / `anilist.co` — open in your browser, never in the plugin, when you connect an account
 - `127.0.0.1` / `localhost` — Stremio's streaming server on your own Mac, to read the file name of a torrent you're streaming (only when Automatic Lookup is on). This never leaves your Mac
 - the server you're already streaming from — only when Automatic Lookup is on and the link doesn't show the file's name: one request for its name, headers only, nothing downloaded
 
-All API keys are stored locally in IINA's sandboxed WebView and never shared. Automatic Lookup's TMDB cache stays in the plugin's own data folder on your Mac. No analytics or tracking of any kind.
+All API keys are stored locally in IINA's sandboxed WebView and never shared. Simkl and AniList sign-ins are kept in the plugin's own preferences on your Mac and only ever sent to Simkl or AniList. Automatic Lookup's TMDB cache stays in the plugin's own data folder on your Mac. No analytics of any kind.
 
 ## Requirements
 
@@ -190,3 +211,5 @@ All API keys are stored locally in IINA's sandboxed WebView and never shared. Au
 ## Changelog
 
 See the [Releases page](https://github.com/Zain-Imam/iina-episode-info/releases) for the full version history and detailed release notes.
+
+The Cinematic theme is adapted from [RishikeshSreekumar's fork](https://github.com/RishikeshSreekumar/iina-episode-info).
